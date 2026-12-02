@@ -1,0 +1,88 @@
+
+package gr.ihu.ict.escapehub.mission.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import java.util.HashMap;
+
+import java.util.Map;
+
+@Entity
+@Table(name = "puzzles")
+public class Puzzle {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "stage_id", nullable = false)
+    private Stage stage;
+
+    @Column(nullable = false, length = 200)
+    private String title;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String question;
+
+    @Column(nullable = false, length = 50)
+    private String type;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "configuration",
+            columnDefinition = "jsonb")
+    private Map<String, Object> configuration;
+
+    protected Puzzle() {
+        // Required by JPA
+    }
+
+    public Puzzle(Stage stage, String title,
+                  String question, String type,
+                  Map<String, Object> configuration) {
+        this.stage = stage;
+        this.title = title;
+        this.question = question;
+        this.type = type;
+        this.configuration = configuration == null
+                ? null
+                : new HashMap<>(configuration);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Stage getStage() {
+        return stage;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getQuestion() {
+        return question;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+
+    public Map<String, Object> getConfiguration() {
+        return configuration == null
+                ? null
+                : new HashMap<>(configuration);
+    }
+
+}
