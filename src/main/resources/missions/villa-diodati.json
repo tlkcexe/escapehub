@@ -1,0 +1,28 @@
+
+{
+  "id": "villa-diodati",
+  "title": "Villa Diodati",
+  "description": "Explore Villa Diodati, solve puzzles and discover the secrets hidden inside the mansion.",
+  "routes": [
+    {
+      "id": "route-1",
+      "name": "The Main Entrance"
+    },
+    {
+      "id": "route-2",
+      "name": "The Hidden Library"
+    },
+    {
+      "id": "route-3",
+      "name": "The Secret Room"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Villa Diodati"
+    },
+    {
+      "name": "Historical Mystery"
+    }
+  ]
+}
