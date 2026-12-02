@@ -48,7 +48,8 @@ public class MissionCatalogController {
                         "description", mission.path("description").asText(),
                         "routeCount", mission.path("routes").size(),
                         "sources", sources
-                ));}
+                ));
+                }
             }
 
             return missions;
