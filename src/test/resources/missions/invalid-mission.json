@@ -1,0 +1,39 @@
+
+{
+  "id": "invalid-mission",
+  "title": "Invalid Test Mission",
+  "description": "Mission used to test validation.",
+  "sources": [
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "type": "API"
+    }
+  ],
+  "routes": [
+    {
+      "id": "invalid-route",
+      "title": "Invalid Route",
+      "stages": []
+    }
+  ],
+  "finalStage": {
+    "id": "final-stage",
+    "title": "Final Stage",
+    "requiresCompletedRoutes": ["invalid-route"],
+    "puzzles": [
+      {
+        "id": "final-puzzle",
+        "type": "text",
+        "question": "Test question?",
+        "sourceIds": ["wikidata"],
+        "rules": [
+          {
+            "type": "exact_answer",
+            "expectedAnswer": "test"
+          }
+        ]
+      }
+    ]
+  }
+}
