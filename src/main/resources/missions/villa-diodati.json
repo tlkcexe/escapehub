@@ -1,0 +1,122 @@
+
+{
+  "id": "villa-diodati",
+  "title": "Το μυστήριο της Villa Diodati",
+  "description": "Μια αποστολή μυστηρίου που διαδραματίζεται το 1816 στη Villa Diodati, κοντά στη Γενεύη.",
+  "sources": [
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "type": "API"
+    },
+    {
+      "id": "open-library",
+      "name": "Open Library",
+      "type": "API"
+    }
+  ],
+  "routes": [
+    {
+      "id": "letter",
+      "title": "Η επιστολή",
+      "description": "Οι παίκτες εξετάζουν μια παλιά επιστολή με αναφορές στη συνάντηση λογοτεχνών το 1816.",
+      "stages": [
+        {
+          "id": "letter-stage-1",
+          "title": "Η μυστηριώδης συνάντηση",
+          "description": "Μια επιστολή αναφέρεται σε μια συνάντηση λογοτεχνών το 1816.",
+          "puzzles": [
+            {
+              "id": "letter-puzzle-1",
+              "type": "text",
+              "question": "Πού πραγματοποιήθηκε η συνάντηση των λογοτεχνών το 1816;",
+              "sourceIds": ["wikidata"],
+              "rules": [
+                {
+                  "type": "exact_answer",
+                  "expectedAnswer": "Villa Diodati"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portrait",
+      "title": "Το πορτρέτο",
+      "description": "Οι παίκτες εξετάζουν ένα πορτρέτο και αναζητούν στοιχεία για την ταυτότητα της Mary Shelley.",
+      "stages": [
+        {
+          "id": "portrait-stage-1",
+          "title": "Η ταυτότητα του προσώπου",
+          "description": "Οι παίκτες εξετάζουν ένα πορτρέτο και αναζητούν την ταυτότητα του προσώπου.",
+          "puzzles": [
+            {
+              "id": "portrait-puzzle-1",
+              "type": "text",
+              "question": "Ποιο ιστορικό πρόσωπο απεικονίζει το πορτρέτο;",
+              "sourceIds": ["wikidata"],
+              "rules": [
+                {
+                  "type": "exact_answer",
+                  "expectedAnswer": "Mary Shelley"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "title": "Το βιβλίο",
+      "description": "Οι παίκτες ανακαλύπτουν το βιβλίο Frankenstein και ερευνούν τον συγγραφέα και το έτος πρώτης έκδοσης.",
+      "stages": [
+        {
+          "id": "book-stage-1",
+          "title": "Η πρώτη έκδοση",
+          "description": "Οι παίκτες ερευνούν το βιβλίο Frankenstein και την ιστορία της έκδοσής του.",
+          "puzzles": [
+            {
+              "id": "book-puzzle-1",
+              "type": "text",
+              "question": "Ποιο έτος κυκλοφόρησε για πρώτη φορά το Frankenstein;",
+              "sourceIds": ["open-library"],
+              "rules": [
+                {
+                  "type": "exact_answer",
+                  "expectedAnswer": "1818"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finalStage": {
+    "id": "final-stage",
+    "title": "Η σύνδεση των τριών αντικειμένων",
+    "description": "Οι παίκτες συνδυάζουν τα στοιχεία της επιστολής, του πορτρέτου και του βιβλίου.",
+    "requiresCompletedRoutes": [
+      "letter",
+      "portrait",
+      "book"
+    ],
+    "puzzles": [
+      {
+        "id": "final-puzzle",
+        "type": "text",
+        "question": "Ποια συγγραφέας συνδέει τη συνάντηση στη Villa Diodati με τη δημιουργία του Frankenstein;",
+        "sourceIds": ["wikidata", "open-library"],
+        "rules": [
+          {
+            "type": "exact_answer",
+            "expectedAnswer": "Mary Shelley"
+          }
+        ]
+      }
+    ]
+  }
+}
