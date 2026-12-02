@@ -44,6 +44,13 @@ class StageStateMachineTest {
         assertInvalidTransition(StageState.COMPLETED, StageState.COMPLETED);
     }
 
+    @Test
+    void nullTransitionsAreRejected() {
+        assertInvalidTransition(null, StageState.AVAILABLE);
+        assertInvalidTransition(StageState.LOCKED, null);
+        assertInvalidTransition(null, null);
+    }
+
     private void assertInvalidTransition(StageState current, StageState next) {
         assertFalse(machine.canTransition(current, next));
 
