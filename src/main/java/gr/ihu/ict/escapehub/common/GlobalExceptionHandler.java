@@ -1,7 +1,11 @@
 package gr.ihu.ict.escapehub.common;
+
 import gr.ihu.ict.escapehub.mission.engine.StageLockedException;
+import gr.ihu.ict.escapehub.user.DuplicateTeamException;
 import gr.ihu.ict.escapehub.user.DuplicateUserException;
 import gr.ihu.ict.escapehub.user.InvalidCredentialsException;
+import gr.ihu.ict.escapehub.user.InvalidInviteCodeException;
+import gr.ihu.ict.escapehub.user.TeamAccessDeniedException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -15,7 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(
+    public ResponseEntity> handleValidation(
             MethodArgumentNotValidException ex
     ) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
@@ -32,7 +36,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DuplicateUserException.class)
-    public ResponseEntity<Map<String, Object>> handleDuplicate(DuplicateUserException ex) {
+    public ResponseEntity> handleDuplicate(DuplicateUserException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                 "status", HttpStatus.CONFLICT.value(),
                 "message", ex.getMessage()
@@ -40,7 +44,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidCredentials(
+    public ResponseEntity> handleInvalidCredentials(
             InvalidCredentialsException ex
     ) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
@@ -48,8 +52,39 @@ public class GlobalExceptionHandler {
                 "message", ex.getMessage()
         ));
     }
+
+    @ExceptionHandler(DuplicateTeamException.class)
+    public ResponseEntity> handleDuplicateTeam(
+            DuplicateTeamException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "status", HttpStatus.CONFLICT.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(InvalidInviteCodeException.class)
+    public ResponseEntity> handleInvalidInviteCode(
+            InvalidInviteCodeException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                "status", HttpStatus.NOT_FOUND.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(TeamAccessDeniedException.class)
+    public ResponseEntity> handleTeamAccessDenied(
+            TeamAccessDeniedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "status", HttpStatus.FORBIDDEN.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
     @ExceptionHandler(StageLockedException.class)
-    public ResponseEntity<Map<String, Object>> handleStageLocked(
+    public ResponseEntity> handleStageLocked(
             StageLockedException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
