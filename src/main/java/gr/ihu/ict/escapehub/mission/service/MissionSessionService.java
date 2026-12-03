@@ -23,7 +23,7 @@ public class MissionSessionService {
     public MissionSession startMission(Team team, Mission mission) {
 
         boolean alreadyActive =
-                missionSessionRepository.existsByTeam_IdAndMission_IdAndStatus(
+                missionSessionRepository.existsByTeamIdAndMissionIdAndStatus(
                         team.getId(),
                         mission.getId(),
                         IN_PROGRESS
