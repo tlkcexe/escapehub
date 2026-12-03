@@ -1,34 +1,41 @@
 package gr.ihu.ict.escapehub.mission.data;
 
-import gr.ihu.ict.escapehub.user.RegisterRequest;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
-import org.springframework.test.web.servlet.MvcResult;
-import gr.ihu.ict.escapehub.user.LoginRequest;
-import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import gr.ihu.ict.escapehub.mission.service.MissionSessionService;
-import gr.ihu.ict.escapehub.journal.CollectedEvidence;
-import gr.ihu.ict.escapehub.journal.CollectedEvidenceRepository;
-import gr.ihu.ict.escapehub.mission.domain.*;
-import gr.ihu.ict.escapehub.team.Team;
-import gr.ihu.ict.escapehub.team.data.TeamRepository;
-
-import jakarta.persistence.EntityManager;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import gr.ihu.ict.escapehub.journal.CollectedEvidence;
+import gr.ihu.ict.escapehub.journal.CollectedEvidenceRepository;
+import gr.ihu.ict.escapehub.mission.domain.Evidence;
+import gr.ihu.ict.escapehub.mission.domain.Mission;
+import gr.ihu.ict.escapehub.mission.domain.MissionSession;
+import gr.ihu.ict.escapehub.mission.domain.Puzzle;
+import gr.ihu.ict.escapehub.mission.domain.PuzzleProgress;
+import gr.ihu.ict.escapehub.mission.domain.Stage;
+import gr.ihu.ict.escapehub.mission.domain.StageProgress;
+import gr.ihu.ict.escapehub.mission.service.MissionSessionService;
+import gr.ihu.ict.escapehub.team.Team;
+import gr.ihu.ict.escapehub.team.TeamMembership;
+import gr.ihu.ict.escapehub.team.data.TeamMembershipRepository;
+import gr.ihu.ict.escapehub.team.data.TeamRepository;
+import gr.ihu.ict.escapehub.user.LoginRequest;
+import gr.ihu.ict.escapehub.user.RegisterRequest;
+import gr.ihu.ict.escapehub.user.User;
+import gr.ihu.ict.escapehub.user.UserRepository;
+import jakarta.persistence.EntityManager;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 @AutoConfigureMockMvc
 @SpringBootTest
@@ -38,6 +45,12 @@ class SessionProgressIntegrationTest {
 
     @Autowired
     private TeamRepository teamRepository;
+
+    @Autowired
+    private TeamMembershipRepository teamMembershipRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private MissionRepository missionRepository;
@@ -177,6 +190,7 @@ class SessionProgressIntegrationTest {
                 collectedEvidenceRepository.findBySessionId(sessionId)
         ).hasSize(1);
     }
+
     @Test
     void shouldStartMissionAndRecordStartTime() {
         Team team = teamRepository.saveAndFlush(
@@ -211,6 +225,7 @@ class SessionProgressIntegrationTest {
                 missionSessionService.startMission(team, mission)
         ).isInstanceOf(IllegalStateException.class);
     }
+
     @Test
     void shouldStartMissionThroughEndpoint() throws Exception {
         Team team = teamRepository.saveAndFlush(
@@ -231,6 +246,11 @@ class SessionProgressIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(register)))
                 .andExpect(status().isCreated());
+
+        User endpointUser = userRepository.findByUsernameIgnoreCase("endpointuser").orElseThrow();
+        teamMembershipRepository.saveAndFlush(
+                new TeamMembership(team, endpointUser, "CREATOR")
+        );
 
         LoginRequest login = new LoginRequest("endpointuser", "strongPass1");
 
