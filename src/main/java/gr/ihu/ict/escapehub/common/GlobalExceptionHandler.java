@@ -1,7 +1,11 @@
 package gr.ihu.ict.escapehub.common;
 
+import gr.ihu.ict.escapehub.mission.engine.StageLockedException;
+import gr.ihu.ict.escapehub.user.DuplicateTeamException;
 import gr.ihu.ict.escapehub.user.DuplicateUserException;
 import gr.ihu.ict.escapehub.user.InvalidCredentialsException;
+import gr.ihu.ict.escapehub.user.InvalidInviteCodeException;
+import gr.ihu.ict.escapehub.user.TeamAccessDeniedException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -45,6 +49,46 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "status", HttpStatus.UNAUTHORIZED.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(DuplicateTeamException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicateTeam(
+            DuplicateTeamException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "status", HttpStatus.CONFLICT.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(InvalidInviteCodeException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidInviteCode(
+            InvalidInviteCodeException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                "status", HttpStatus.NOT_FOUND.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(TeamAccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleTeamAccessDenied(
+            TeamAccessDeniedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "status", HttpStatus.FORBIDDEN.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(StageLockedException.class)
+    public ResponseEntity<Map<String, Object>> handleStageLocked(
+            StageLockedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "status", HttpStatus.FORBIDDEN.value(),
                 "message", ex.getMessage()
         ));
     }
