@@ -48,4 +48,33 @@ public class GlobalExceptionHandler {
                 "message", ex.getMessage()
         ));
     }
+    @ExceptionHandler(gr.ihu.ict.escapehub.user.DuplicateTeamException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicateTeam(
+            gr.ihu.ict.escapehub.user.DuplicateTeamException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "status", HttpStatus.CONFLICT.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(gr.ihu.ict.escapehub.user.InvalidInviteCodeException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidInviteCode(
+            gr.ihu.ict.escapehub.user.InvalidInviteCodeException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                "status", HttpStatus.NOT_FOUND.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(gr.ihu.ict.escapehub.user.TeamAccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleTeamAccessDenied(
+            gr.ihu.ict.escapehub.user.TeamAccessDeniedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "status", HttpStatus.FORBIDDEN.value(),
+                "message", ex.getMessage()
+        ));
+    }
 }
