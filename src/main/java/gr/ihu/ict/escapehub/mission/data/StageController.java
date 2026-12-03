@@ -3,7 +3,7 @@ package gr.ihu.ict.escapehub.mission.data;
 import gr.ihu.ict.escapehub.mission.domain.MissionSession;
 import gr.ihu.ict.escapehub.mission.domain.Stage;
 import gr.ihu.ict.escapehub.mission.engine.StageAccessService;
-import gr.ihu.ict.escapehub.user.TeamService;
+import gr.ihu.ict.escapehub.user.TeamAccessService;
 import java.security.Principal;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -21,18 +21,18 @@ public class StageController {
     private final MissionSessionRepository missionSessionRepository;
     private final StageRepository stageRepository;
     private final StageAccessService stageAccessService;
-    private final TeamService teamService;
+    private final TeamAccessService teamAccessService;
 
     public StageController(
             MissionSessionRepository missionSessionRepository,
             StageRepository stageRepository,
             StageAccessService stageAccessService,
-            TeamService teamService
+            TeamAccessService teamAccessService
     ) {
         this.missionSessionRepository = missionSessionRepository;
         this.stageRepository = stageRepository;
         this.stageAccessService = stageAccessService;
-        this.teamService = teamService;
+        this.teamAccessService = teamAccessService;
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +47,7 @@ public class StageController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Session not found"));
 
-        teamService.getTeamDetails(
+        teamAccessService.requireTeamMember(
                 principal.getName(),
                 session.getTeam().getId()
         );
