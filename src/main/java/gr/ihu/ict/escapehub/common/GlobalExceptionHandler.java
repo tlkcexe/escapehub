@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity> handleValidation(
+    public ResponseEntity<Map<String, Object>> handleValidation(
             MethodArgumentNotValidException ex
     ) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DuplicateUserException.class)
-    public ResponseEntity> handleDuplicate(DuplicateUserException ex) {
+    public ResponseEntity<Map<String, Object>> handleDuplicate(DuplicateUserException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                 "status", HttpStatus.CONFLICT.value(),
                 "message", ex.getMessage()
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity> handleInvalidCredentials(
+    public ResponseEntity<Map<String, Object>> handleInvalidCredentials(
             InvalidCredentialsException ex
     ) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DuplicateTeamException.class)
-    public ResponseEntity> handleDuplicateTeam(
+    public ResponseEntity<Map<String, Object>> handleDuplicateTeam(
             DuplicateTeamException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidInviteCodeException.class)
-    public ResponseEntity> handleInvalidInviteCode(
+    public ResponseEntity<Map<String, Object>> handleInvalidInviteCode(
             InvalidInviteCodeException ex
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
@@ -74,7 +74,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(TeamAccessDeniedException.class)
-    public ResponseEntity> handleTeamAccessDenied(
+    public ResponseEntity<Map<String, Object>> handleTeamAccessDenied(
             TeamAccessDeniedException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
@@ -84,7 +84,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(StageLockedException.class)
-    public ResponseEntity> handleStageLocked(
+    public ResponseEntity<Map<String, Object>> handleStageLocked(
             StageLockedException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
