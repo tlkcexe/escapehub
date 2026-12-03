@@ -1,5 +1,9 @@
 package gr.ihu.ict.escapehub.user;
 
+import gr.ihu.ict.escapehub.team.Team;
+import gr.ihu.ict.escapehub.team.TeamMembership;
+import gr.ihu.ict.escapehub.team.data.TeamMembershipRepository;
+import gr.ihu.ict.escapehub.team.data.TeamRepository;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
@@ -39,7 +43,7 @@ public class TeamService {
         String inviteCode = generateUniqueInviteCode();
         Team savedTeam = teamRepository.save(new Team(normalizedName, inviteCode));
 
-        TeamMembership creatorMembership = new TeamMembership(creator, savedTeam, TeamRole.CREATOR);
+        TeamMembership creatorMembership = new TeamMembership(savedTeam, creator, TeamRole.CREATOR.name());
         membershipRepository.save(creatorMembership);
 
         return TeamResponse.from(savedTeam, TeamRole.CREATOR, List.of(creatorMembership));
@@ -53,11 +57,11 @@ public class TeamService {
         Team team = teamRepository.findByInviteCodeIgnoreCase(normalizedCode)
                 .orElseThrow(() -> new InvalidInviteCodeException("Ο κωδικός πρόσκλησης δεν είναι έγκυρος."));
 
-        if (membershipRepository.existsByIdUserIdAndIdTeamId(user.getId(), team.getId())) {
+        if (membershipRepository.existsByIdTeamIdAndIdUserId(team.getId(), user.getId())) {
             throw new DuplicateTeamException("Είστε ήδη μέλος αυτής της ομάδας.");
         }
 
-        TeamMembership membership = new TeamMembership(user, team, TeamRole.MEMBER);
+        TeamMembership membership = new TeamMembership(team, user, TeamRole.MEMBER.name());
         membershipRepository.save(membership);
 
         List<TeamMembership> allMembers = membershipRepository.findAllByTeamIdWithUser(team.getId());
@@ -73,7 +77,7 @@ public class TeamService {
                 .map(tm -> {
                     Team team = tm.getTeam();
                     List<TeamMembership> members = membershipRepository.findAllByTeamIdWithUser(team.getId());
-                    return TeamResponse.from(team, tm.getRole(), members);
+                    return TeamResponse.from(team, TeamRole.valueOf(tm.getRole()), members);
                 })
                 .toList();
     }
@@ -81,12 +85,12 @@ public class TeamService {
     @Transactional(readOnly = true)
     public TeamResponse getTeamDetails(String username, Long teamId) {
         User user = getUserOrThrow(username);
-        TeamMembership myMembership = membershipRepository.findByIdUserIdAndIdTeamId(user.getId(), teamId)
+        TeamMembership myMembership = membershipRepository.findByIdTeamIdAndIdUserId(teamId, user.getId())
                 .orElseThrow(() -> new TeamAccessDeniedException("Δεν έχετε πρόσβαση σε αυτή την ομάδα."));
 
         Team team = myMembership.getTeam();
         List<TeamMembership> members = membershipRepository.findAllByTeamIdWithUser(team.getId());
-        return TeamResponse.from(team, myMembership.getRole(), members);
+        return TeamResponse.from(team, TeamRole.valueOf(myMembership.getRole()), members);
     }
 
     private User getUserOrThrow(String username) {

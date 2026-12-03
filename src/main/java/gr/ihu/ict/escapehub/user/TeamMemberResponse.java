@@ -1,5 +1,7 @@
 package gr.ihu.ict.escapehub.user;
 
+
+import gr.ihu.ict.escapehub.team.TeamMembership;
 import java.time.Instant;
 
 public record TeamMemberResponse(
@@ -12,7 +14,7 @@ public record TeamMemberResponse(
         return new TeamMemberResponse(
                 membership.getUser().getId(),
                 membership.getUser().getUsername(),
-                membership.getRole(),
+                TeamRole.valueOf(membership.getRole()),
                 membership.getJoinedAt()
         );
     }

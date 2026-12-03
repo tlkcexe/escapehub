@@ -1,5 +1,7 @@
 package gr.ihu.ict.escapehub.user;
 
+import gr.ihu.ict.escapehub.team.Team;
+import gr.ihu.ict.escapehub.team.TeamMembership;
 import java.time.Instant;
 import java.util.List;
 
