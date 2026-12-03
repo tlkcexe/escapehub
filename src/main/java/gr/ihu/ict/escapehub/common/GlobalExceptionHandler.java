@@ -1,5 +1,5 @@
 package gr.ihu.ict.escapehub.common;
-
+import gr.ihu.ict.escapehub.mission.engine.StageLockedException;
 import gr.ihu.ict.escapehub.user.DuplicateUserException;
 import gr.ihu.ict.escapehub.user.InvalidCredentialsException;
 import java.util.LinkedHashMap;
@@ -45,6 +45,15 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "status", HttpStatus.UNAUTHORIZED.value(),
+                "message", ex.getMessage()
+        ));
+    }
+    @ExceptionHandler(StageLockedException.class)
+    public ResponseEntity<Map<String, Object>> handleStageLocked(
+            StageLockedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "status", HttpStatus.FORBIDDEN.value(),
                 "message", ex.getMessage()
         ));
     }

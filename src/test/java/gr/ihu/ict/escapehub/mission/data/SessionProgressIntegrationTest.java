@@ -99,6 +99,7 @@ class SessionProgressIntegrationTest {
 
         StageProgress stageProgress =
                 new StageProgress(session, stage);
+        stageProgress.unlock();
         stageProgress.start();
         stageProgress.complete();
 
