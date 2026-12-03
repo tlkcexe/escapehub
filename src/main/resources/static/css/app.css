@@ -44,3 +44,88 @@ button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
+/* US-24 */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+    margin-bottom: 30px;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #405065;
+    border-radius: 6px;
+    background-color: #253343;
+    color: white;
+    font-size: 15px;
+}
+
+input::placeholder {
+    color: #b8c2cc;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background-color: #4fc99a;
+}
+
+#auth-section {
+    max-width: 400px;
+}
+
+#auth-message {
+    text-align: center;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+#user-section {
+    margin-bottom: 30px;
+}
+
+.mission-card {
+    margin-bottom: 15px;
+}
+/* US-24: Messages */
+
+.error-message {
+    color: #ff6b6b;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.success-message {
+    color: #65e0b0;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* US-24: Team Management */
+
+#team-section {
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.team-card {
+    background-color: #253343;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.team-members {
+    list-style: none;
+    padding: 0;
+}
+
+.team-members li {
+    padding: 10px;
+    border-bottom: 1px solid #405065;
+}

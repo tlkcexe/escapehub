@@ -1,12 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="el">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EscapeHub - Αποστολές</title>
+
+    <title>EscapeHub</title>
+
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/app.js" defer></script>
 </head>
+
 <body>
 
 <header>
@@ -15,7 +19,142 @@
 </header>
 
 <main>
-    <section>
+
+    <!-- US-24: Εγγραφή και σύνδεση -->
+
+    <section id="auth-section">
+
+        <h2>Εγγραφή χρήστη</h2>
+
+        <form id="register-form">
+
+            <input id="register-username"
+                   type="text"
+                   placeholder="Όνομα χρήστη"
+                   minlength="3"
+                   maxlength="50"
+                   required>
+
+            <input id="register-email"
+                   type="email"
+                   placeholder="Email"
+                   required>
+
+            <input id="register-password"
+                   type="password"
+                   placeholder="Κωδικός"
+                   minlength="8"
+                   maxlength="100"
+                   required>
+
+            <button type="submit">
+                Εγγραφή
+            </button>
+
+        </form>
+
+        <h2>Σύνδεση χρήστη</h2>
+
+        <form id="login-form">
+
+            <input id="login-identifier"
+                   type="text"
+                   placeholder="Username ή Email"
+                   required>
+
+            <input id="login-password"
+                   type="password"
+                   placeholder="Κωδικός"
+                   required>
+
+            <button type="submit">
+                Σύνδεση
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Μηνύματα εγγραφής και σύνδεσης -->
+
+    <p id="auth-message" role="status"></p>
+
+    <!-- US-24: Συνδεδεμένος χρήστης -->
+
+    <section id="user-section" hidden>
+
+        <h2>
+            Καλώς ήρθες,
+            <span id="username"></span>
+        </h2>
+
+        <button id="logout-button" type="button">
+            Αποσύνδεση
+        </button>
+
+    </section>
+
+    <!-- US-24: Διαχείριση ομάδων -->
+
+    <section id="team-section" hidden>
+
+        <h2>Διαχείριση ομάδας</h2>
+
+        <!-- Δημιουργία ομάδας -->
+
+        <h3>Δημιουργία ομάδας</h3>
+
+        <form id="create-team-form">
+
+            <input id="team-name"
+                   type="text"
+                   placeholder="Όνομα ομάδας"
+                   maxlength="100"
+                   required>
+
+            <button type="submit">
+                Δημιουργία ομάδας
+            </button>
+
+        </form>
+
+        <!-- Συμμετοχή σε ομάδα -->
+
+        <h3>Συμμετοχή σε ομάδα</h3>
+
+        <form id="join-team-form">
+
+            <input id="invite-code"
+                   type="text"
+                   placeholder="Κωδικός πρόσκλησης"
+                   required>
+
+            <button type="submit">
+                Συμμετοχή
+            </button>
+
+        </form>
+
+        <!-- Εμφάνιση ομάδων χρήστη -->
+
+        <h3>Οι ομάδες μου</h3>
+
+        <div id="team-list"></div>
+
+        <button id="refresh-teams" type="button">
+            Ανανέωση ομάδων
+        </button>
+
+        <!-- Μηνύματα επιτυχίας και σφαλμάτων -->
+
+        <p id="team-message" role="status"></p>
+
+    </section>
+
+    <!-- US-25: Κατάλογος αποστολών -->
+
+    <section id="mission-section" hidden>
+
         <h2>Κατάλογος αποστολών</h2>
 
         <p>
@@ -23,10 +162,12 @@
             <span id="mission-count">0</span>
         </p>
 
-        <div id="mission-list">
+        <div id="mission-list" class="mission-grid">
             <p>Φόρτωση αποστολών...</p>
         </div>
+
     </section>
+
 </main>
 
 </body>
