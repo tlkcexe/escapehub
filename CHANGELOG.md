@@ -9,6 +9,22 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+Πρώτη εκτελέσιμη έκδοση (Sprint 1): χρήστες, ασφάλεια, ομάδες παικτών, κατάλογος αποστολών, βασικός μηχανισμός σταδίων/στοιχείων και web UI.
+
+### Added
+- Εγγραφή, είσοδος, έξοδος χρηστών με BCrypt hashing και session authentication (US-14).
+- Έλεγχος πρόσβασης πόρων ομάδας (`401`/`403`), `TeamAccessService` και security integration tests (US-15).
+- Δημιουργία ομάδων με κωδικό πρόσκλησης, συμμετοχή μελών και διάκριση `CREATOR`/`MEMBER` (US-16, US-17).
+- Domain model, Flyway migrations `V1`–`V6` και αποθήκευση προόδου σε PostgreSQL (US-19, US-20).
+- Κοινό ημερολόγιο στοιχείων ομάδας (US-21).
+- State machine σταδίων, backend validation πρόσβασης κλειδωμένων σταδίων και PIT mutation testing 100% (US-22, US-23, US-27).
+- Web UI για εγγραφή/είσοδο, διαχείριση ομάδων και κατάλογο αποστολών από JSON (US-24, US-25, US-26).
+
+### Fixed
+- Προσθήκη PostgreSQL service στο workflow `release.yml` ώστε τα integration tests να εκτελούνται επιτυχώς κατά τη δημιουργία έκδοσης.
+
 ## [0.1.0] - 2026-11-26
 
 Πρώτη έκδοση (Sprint 0): υποδομή έργου, project skeleton, CI/CD και τεκμηρίωση ανάλυσης και σχεδίασης.
