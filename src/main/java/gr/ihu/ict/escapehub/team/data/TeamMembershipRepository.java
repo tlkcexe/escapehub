@@ -19,6 +19,17 @@ public interface TeamMembershipRepository
     @Query("SELECT m FROM TeamMembership m WHERE m.user.id = :userId")
     List<TeamMembership> findByUserId(@Param("userId") Long userId);
 
+    @Query("""
+            SELECT CASE WHEN COUNT(m) > 0 THEN true ELSE false END
+            FROM TeamMembership m
+            WHERE m.team.id = :teamId
+              AND m.user.id = :userId
+            """)
+    boolean existsMembership(
+            @Param("teamId") Long teamId,
+            @Param("userId") Long userId
+    );
+
     boolean existsByIdTeamIdAndIdUserId(Long teamId, Long userId);
 
     Optional<TeamMembership> findByIdTeamIdAndIdUserId(Long teamId, Long userId);
