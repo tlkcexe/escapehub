@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import gr.ihu.ict.escapehub.external.wikidata.WikidataClient;
 import org.springframework.stereotype.Service;
+import gr.ihu.ict.escapehub.mission.domain.Puzzle;
 
 import java.util.concurrent.Callable;
 
@@ -88,6 +89,37 @@ public class WikidataApiService {
         } catch (JsonProcessingException exception) {
             throw new ExternalApiUnavailableException(
                     "Unable to read Wikidata response",
+                    exception
+            );
+        }
+    }
+
+    public JsonNode getEntityForPuzzle(
+            Puzzle puzzle,
+            String entityId
+    ) {
+        if (puzzle == null || puzzle.getId() == null) {
+            throw new IllegalArgumentException(
+                    "A persisted puzzle is required"
+            );
+        }
+
+        String sourceReference = "getEntity|" + entityId;
+
+        String response = externalApiExecutor.executeForPuzzle(
+                () -> objectMapper.writeValueAsString(
+                        wikidataClient.getEntity(entityId)
+                ),
+                puzzle,
+                SOURCE,
+                sourceReference
+        );
+
+        try {
+            return objectMapper.readTree(response);
+        } catch (JsonProcessingException exception) {
+            throw new ExternalApiUnavailableException(
+                    "Unable to read Wikidata snapshot response",
                     exception
             );
         }
