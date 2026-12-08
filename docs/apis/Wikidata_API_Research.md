@@ -87,3 +87,36 @@
 - [https://www.mediawiki.org/wiki/API\:Etiquette](https://www.mediawiki.org/wiki/API\:Etiquette)
 - [https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits)
 - [https://www.wikidata.org/wiki/Wikidata\:Licensing](https://www.wikidata.org/wiki/Wikidata\:Licensing)
+
+## 8. Rate Limiting και Caching Policy (US-33)
+
+Για τη συμμόρφωση με τις οδηγίες χρήσης του Wikidata API, το EscapeHub εφαρμόζει περιορισμό συχνότητας αιτημάτων και προσωρινή αποθήκευση αποτελεσμάτων.
+
+### 8.1 Rate Limiting
+
+- Εφαρμόζεται ελάχιστο διάστημα ενός δευτερολέπτου μεταξύ διαδοχικών αιτημάτων προς το Wikidata API.
+- Ο περιορισμός υλοποιείται μέσω της κλάσης `WikidataRateLimiter`.
+- Όλες οι κλήσεις του `WikidataClient` περνούν από τον περιορισμό πριν σταλούν στο API.
+
+### 8.2 Caching
+
+Χρησιμοποιείται Spring Cache με Caffeine για την προσωρινή αποθήκευση των αποτελεσμάτων.
+
+| Κατηγορία | Cache | Διάρκεια |
+|---|---|---|
+| Αναζητήσεις οντοτήτων | wikidataSearch | 24 ώρες |
+| Δεδομένα οντοτήτων | wikidataEntities | 24 ώρες |
+| Ιδιότητες οντοτήτων | wikidataClaims | 24 ώρες |
+
+- Μέγιστος αριθμός αποθηκευμένων εγγραφών: 1.000.
+- Επαναλαμβανόμενα αιτήματα με τις ίδιες παραμέτρους εξυπηρετούνται από την cache.
+- Τα δεδομένα λήγουν μετά από 24 ώρες.
+
+### 8.3 Συμμόρφωση με τους όρους χρήσης
+
+- Χρησιμοποιείται αναγνωρίσιμο `User-Agent`.
+- Αποφεύγεται η αποστολή υπερβολικά πολλών ταυτόχρονων αιτημάτων.
+- Σε περίπτωση HTTP 429, πρέπει να γίνεται αναμονή πριν από νέα προσπάθεια.
+- Τα δεδομένα του Wikidata διατίθενται με άδεια CC0.
+- Οι επίσημες οδηγίες χρήσης ελέγχονται τακτικά για πιθανές αλλαγές.
+
