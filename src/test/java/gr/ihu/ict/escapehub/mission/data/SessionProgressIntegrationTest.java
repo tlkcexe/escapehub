@@ -36,6 +36,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @AutoConfigureMockMvc
 @SpringBootTest
@@ -270,4 +271,75 @@ class SessionProgressIntegrationTest {
                 ).session(session))
                 .andExpect(status().isCreated());
     }
+
+    @Test
+    void shouldPersistSequentialPuzzleProgress() {
+
+        Team team = teamRepository.saveAndFlush(
+                new Team("Sequence Test Team", "INVITE-SEQ-001")
+        );
+
+        Mission mission = missionRepository.saveAndFlush(
+                new Mission("Sequence Mission", "Test mission")
+        );
+
+        Stage stage = stageRepository.saveAndFlush(
+                new Stage(mission, null, false,
+                        "Sequence Stage", "Test stage")
+        );
+
+        Puzzle firstPuzzle = puzzleRepository.saveAndFlush(
+                new Puzzle(stage, "First Puzzle",
+                        "Perform actions in order", "SEQUENCE", Map.of())
+        );
+
+        Puzzle secondPuzzle = puzzleRepository.saveAndFlush(
+                new Puzzle(stage, "Second Puzzle",
+                        "Perform actions in order", "SEQUENCE", Map.of())
+        );
+
+        MissionSession session = sessionRepository.saveAndFlush(
+                new MissionSession(team, mission)
+        );
+
+        PuzzleProgress first = new PuzzleProgress(session, firstPuzzle);
+        PuzzleProgress second = new PuzzleProgress(session, secondPuzzle);
+
+        List<String> order = List.of("key", "lever", "door");
+
+        first.applySequentialAction(order, "key");
+
+        second.applySequentialAction(order, "key");
+        second.applySequentialAction(order, "lever");
+
+        first = puzzleProgressRepository.saveAndFlush(first);
+        second = puzzleProgressRepository.saveAndFlush(second);
+
+        Long firstId = first.getId();
+        Long secondId = second.getId();
+
+        entityManager.flush();
+        entityManager.clear();
+
+        // Επαναφόρτωση της προόδου από τη βάση
+        PuzzleProgress reloadedFirst =
+                puzzleProgressRepository.findById(firstId).orElseThrow();
+
+        assertThat(reloadedFirst.getCurrentStep()).isEqualTo(1);
+
+        // Λανθασμένη ενέργεια στον πρώτο γρίφο
+        reloadedFirst.applySequentialAction(order, "door");
+
+        puzzleProgressRepository.saveAndFlush(reloadedFirst);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(puzzleProgressRepository.findById(firstId)
+                .orElseThrow().getCurrentStep()).isEqualTo(0);
+
+        assertThat(puzzleProgressRepository.findById(secondId)
+                .orElseThrow().getCurrentStep()).isEqualTo(2);
+    }
+
 }
