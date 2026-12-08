@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import java.util.HashMap;
+import java.util.List;
 
 import java.util.Map;
 
@@ -78,11 +79,34 @@ public class Puzzle {
         return type;
     }
 
-
     public Map<String, Object> getConfiguration() {
         return configuration == null
                 ? null
                 : new HashMap<>(configuration);
+    }
+
+    public List<String> getSequentialActions() {
+        if (!"SEQUENCE".equals(type)) {
+            throw new IllegalStateException("Not a sequential puzzle");
+        }
+
+        Object value = configuration == null
+                ? null
+                : configuration.get("actions");
+
+        if (!(value instanceof List<?> actions) || actions.isEmpty()) {
+            throw new IllegalStateException("Missing sequential actions");
+        }
+
+        for (Object action : actions) {
+            if (!(action instanceof String text) || text.isBlank()) {
+                throw new IllegalStateException("Invalid sequential action");
+            }
+        }
+
+        return actions.stream()
+                .map(String.class::cast)
+                .toList();
     }
 
 }
