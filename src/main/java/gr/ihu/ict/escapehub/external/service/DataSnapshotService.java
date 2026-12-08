@@ -1,0 +1,44 @@
+
+package gr.ihu.ict.escapehub.external.service;
+
+import gr.ihu.ict.escapehub.external.data.DataSnapshotRepository;
+import gr.ihu.ict.escapehub.external.domain.DataSnapshot;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class DataSnapshotService {
+
+    private final DataSnapshotRepository dataSnapshotRepository;
+
+    public DataSnapshotService(DataSnapshotRepository dataSnapshotRepository) {
+        this.dataSnapshotRepository = dataSnapshotRepository;
+    }
+
+    @Transactional
+    public DataSnapshot saveSnapshot(
+            Long puzzleId,
+            String source,
+            String sourceReference,
+            String payload
+    ) {
+        DataSnapshot snapshot = new DataSnapshot(
+                puzzleId,
+                source,
+                sourceReference,
+                payload
+        );
+
+        return dataSnapshotRepository.save(snapshot);
+    }
+
+    @Transactional(readOnly = true)
+    public DataSnapshot getLatestSnapshot(Long puzzleId, String source) {
+        return dataSnapshotRepository
+                .findFirstByPuzzleIdAndSourceOrderByCapturedAtDesc(puzzleId, source)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No snapshot found for puzzle " + puzzleId
+                                + " and source " + source
+                ));
+    }
+}
