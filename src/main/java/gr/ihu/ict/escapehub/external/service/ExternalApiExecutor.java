@@ -20,7 +20,7 @@ public class ExternalApiExecutor {
             ObjectMapper objectMapper
     ) {
         this.dataSnapshotService = dataSnapshotService;
-        this.objectMapper = objectMapper;
+        this.objectMapper = objectMapper.copy();
     }
 
     public String executeWithFallback(

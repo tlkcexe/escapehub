@@ -25,7 +25,7 @@ public class WikidataApiService {
     ) {
         this.wikidataClient = wikidataClient;
         this.externalApiExecutor = externalApiExecutor;
-        this.objectMapper = objectMapper;
+        this.objectMapper = objectMapper.copy();
     }
 
     public JsonNode searchEntities(
