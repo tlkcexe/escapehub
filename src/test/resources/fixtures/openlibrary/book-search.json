@@ -1,0 +1,15 @@
+{
+  "docs": [
+    {
+      "key": "/works/OL450063W",
+      "title": "Frankenstein; or, The Modern Prometheus",
+      "author_name": ["Mary Shelley"],
+      "author_key": ["OL25342A"],
+      "first_publish_year": 1818
+    },
+    {
+      "key": "/works/OL12345W",
+      "title": "Untitled Draft"
+    }
+  ]
+}
