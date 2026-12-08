@@ -11,6 +11,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import gr.ihu.ict.escapehub.mission.engine.SequentialPuzzleEngine;
+import java.util.List;
 
 import java.time.Instant;
 
@@ -42,6 +44,9 @@ public class PuzzleProgress {
     @Column(name = "solved_at")
     private Instant solvedAt;
 
+    @Column(name = "current_step", nullable = false)
+    private int currentStep = 0;
+
     protected PuzzleProgress() {
         // Required by JPA
     }
@@ -60,6 +65,42 @@ public class PuzzleProgress {
 
         solved = true;
         solvedAt = Instant.now();
+    }
+
+    public void applySequentialAction(
+            List<String> correctOrder,
+            String action
+    ) {
+        if (solved) {
+            return;
+        }
+
+        SequentialPuzzleEngine engine = new SequentialPuzzleEngine();
+
+        currentStep = engine.applyAction(
+                correctOrder,
+                currentStep,
+                action
+        );
+
+        if (engine.isCompleted(correctOrder, currentStep)) {
+            markSolved();
+        }
+    }
+
+    public void applySequentialAction(String action) {
+        if (puzzle == null) {
+            throw new IllegalStateException("Puzzle not set");
+        }
+
+        applySequentialAction(
+                puzzle.getSequentialActions(),
+                action
+        );
+    }
+
+    public int getCurrentStep() {
+        return currentStep;
     }
 
     public Long getId() {
