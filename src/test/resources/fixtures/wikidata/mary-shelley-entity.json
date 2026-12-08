@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "Q47152": {
+      "id": "Q47152",
+      "labels": {
+        "en": { "value": "Mary Shelley" }
+      },
+      "descriptions": {
+        "en": { "value": "English novelist" }
+      },
+      "claims": {
+        "P569": [
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": { "time": "+1797-08-30T00:00:00Z" }
+              }
+            }
+          }
+        ],
+        "P26": [
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": { "id": "Q93343" }
+              }
+            }
+          }
+        ],
+        "P22": [
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": { "id": "Q184697" }
+              }
+            }
+          }
+        ],
+        "P25": [
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": { "id": "Q101638" }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

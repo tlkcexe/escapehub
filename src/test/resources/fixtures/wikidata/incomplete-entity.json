@@ -1,0 +1,14 @@
+{
+  "entities": {
+    "Q12345": {
+      "id": "Q12345",
+      "labels": {},
+      "claims": {
+        "P569": "unexpected-string-instead-of-array",
+        "P26": [
+          { "mainsnak": {} }
+        ]
+      }
+    }
+  }
+}
