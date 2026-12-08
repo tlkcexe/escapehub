@@ -1,6 +1,6 @@
 package gr.ihu.ict.escapehub.external.openlibrary;
 
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
