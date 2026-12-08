@@ -67,7 +67,7 @@ class ExternalApiExecutorTest {
         DataSnapshot snapshot = mock(DataSnapshot.class);
         when(snapshot.getPayload()).thenReturn("{\"result\":\"snapshot\"}");
 
-        when(dataSnapshotService.getLatestSnapshot(1L, "WIKIDATA"))
+        when(dataSnapshotService.getLatestSnapshot(1L, "WIKIDATA", "Q123"))
                 .thenReturn(snapshot);
 
         String response = executor.executeWithFallback(
@@ -82,14 +82,15 @@ class ExternalApiExecutorTest {
         assertEquals("{\"result\":\"snapshot\"}", response);
 
         verify(dataSnapshotService, times(1))
-                .getLatestSnapshot(1L, "WIKIDATA");
+                .getLatestSnapshot(1L, "WIKIDATA", "Q123");
+
         verify(dataSnapshotService, never())
                 .saveSnapshot(any(), any(), any(), any());
     }
 
     @Test
     void shouldThrowExceptionWhenApiAndSnapshotFail() {
-        when(dataSnapshotService.getLatestSnapshot(1L, "WIKIDATA"))
+        when(dataSnapshotService.getLatestSnapshot(1L, "WIKIDATA", "Q123"))
                 .thenThrow(new IllegalStateException("Snapshot not found"));
 
         assertThrows(
@@ -110,7 +111,7 @@ class ExternalApiExecutorTest {
         DataSnapshot snapshot = mock(DataSnapshot.class);
         when(snapshot.getPayload()).thenReturn("{\"result\":\"snapshot\"}");
 
-        when(dataSnapshotService.getLatestSnapshot(1L, "WIKIDATA"))
+        when(dataSnapshotService.getLatestSnapshot(1L, "WIKIDATA", "Q123"))
                 .thenReturn(snapshot);
 
         AtomicInteger attempts = new AtomicInteger();
@@ -129,6 +130,6 @@ class ExternalApiExecutorTest {
         assertEquals(3, attempts.get());
 
         verify(dataSnapshotService, times(1))
-                .getLatestSnapshot(1L, "WIKIDATA");
+                .getLatestSnapshot(1L, "WIKIDATA", "Q123");
     }
 }

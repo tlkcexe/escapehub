@@ -65,7 +65,7 @@ public class ExternalApiExecutor {
 
         try {
             return dataSnapshotService
-                    .getLatestSnapshot(puzzleId, source)
+                    .getLatestSnapshot(puzzleId, source, sourceReference)
                     .getPayload();
 
         } catch (Exception snapshotException) {

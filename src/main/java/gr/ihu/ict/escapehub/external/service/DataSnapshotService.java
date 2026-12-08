@@ -33,12 +33,21 @@ public class DataSnapshotService {
     }
 
     @Transactional(readOnly = true)
-    public DataSnapshot getLatestSnapshot(Long puzzleId, String source) {
+    public DataSnapshot getLatestSnapshot(
+            Long puzzleId,
+            String source,
+            String sourceReference
+    ) {
         return dataSnapshotRepository
-                .findFirstByPuzzleIdAndSourceOrderByCapturedAtDesc(puzzleId, source)
+                .findFirstByPuzzleIdAndSourceAndSourceReferenceOrderByCapturedAtDesc(
+                        puzzleId,
+                        source,
+                        sourceReference
+                )
                 .orElseThrow(() -> new IllegalStateException(
                         "No snapshot found for puzzle " + puzzleId
-                                + " and source " + source
+                                + ", source " + source
+                                + " and reference " + sourceReference
                 ));
     }
 }

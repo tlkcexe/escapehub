@@ -8,8 +8,9 @@ import java.util.Optional;
 
 public interface DataSnapshotRepository extends JpaRepository<DataSnapshot, Long> {
 
-    Optional<DataSnapshot> findFirstByPuzzleIdAndSourceOrderByCapturedAtDesc(
+    Optional<DataSnapshot> findFirstByPuzzleIdAndSourceAndSourceReferenceOrderByCapturedAtDesc(
             Long puzzleId,
-            String source
+            String source,
+            String sourceReference
     );
 }
