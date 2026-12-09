@@ -11,4 +11,9 @@ public interface PuzzleProgressRepository
             Long sessionId,
             Long puzzleId
     );
+
+    long countBySessionIdAndPuzzleStageIdAndSolvedTrue(
+            Long sessionId,
+            Long stageId
+    );
 }
