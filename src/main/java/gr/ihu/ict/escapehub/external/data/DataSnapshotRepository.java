@@ -1,4 +1,3 @@
-
 package gr.ihu.ict.escapehub.external.data;
 
 import gr.ihu.ict.escapehub.external.domain.DataSnapshot;
