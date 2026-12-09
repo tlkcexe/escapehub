@@ -6,8 +6,10 @@ import gr.ihu.ict.escapehub.mission.domain.Puzzle;
 import gr.ihu.ict.escapehub.mission.domain.PuzzleProgress;
 import gr.ihu.ict.escapehub.mission.domain.Stage;
 import gr.ihu.ict.escapehub.mission.engine.StageAccessService;
+import gr.ihu.ict.escapehub.mission.service.StageCompletionService;
 import gr.ihu.ict.escapehub.team.Team;
 import gr.ihu.ict.escapehub.user.TeamAccessService;
+import gr.ihu.ict.escapehub.user.TeamAccessDeniedException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,7 +17,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import gr.ihu.ict.escapehub.user.TeamAccessDeniedException;
 
 import java.util.Map;
 import java.util.Optional;
@@ -40,6 +41,9 @@ class SequentialPuzzleControllerTest {
 
     @Mock
     private StageAccessService stageAccessService;
+
+    @Mock
+    private StageCompletionService stageCompletionService;
 
     @InjectMocks
     private SequentialPuzzleController controller;
@@ -88,6 +92,7 @@ class SequentialPuzzleControllerTest {
         verify(stageAccessService).validateAccess(10L, 50L);
         verify(progress).applySequentialAction("key");
         verify(progressRepository).save(progress);
+        verify(stageCompletionService).updateStageProgress(10L, 50L);
     }
 
     @Test
@@ -106,7 +111,11 @@ class SequentialPuzzleControllerTest {
         );
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-        verifyNoInteractions(progressRepository);
+
+        verifyNoInteractions(
+                progressRepository,
+                stageCompletionService
+        );
     }
 
     @Test
@@ -134,7 +143,10 @@ class SequentialPuzzleControllerTest {
                 )
         );
 
-        verifyNoInteractions(puzzleRepository, progressRepository);
+        verifyNoInteractions(
+                puzzleRepository,
+                progressRepository,
+                stageCompletionService
+        );
     }
-
 }
