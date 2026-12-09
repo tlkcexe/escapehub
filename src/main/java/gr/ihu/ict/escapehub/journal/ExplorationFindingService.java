@@ -1,5 +1,6 @@
 package gr.ihu.ict.escapehub.journal;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import gr.ihu.ict.escapehub.mission.domain.MissionSession;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ public class ExplorationFindingService {
     private final ExplorationFindingRepository repository;
     private final SharedJournalService journalService;
 
+    @SuppressFBWarnings("EI_EXPOSE_REP2")
     public ExplorationFindingService(
             ExplorationFindingRepository repository,
             SharedJournalService journalService
