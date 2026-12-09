@@ -1,6 +1,7 @@
 package gr.ihu.ict.escapehub.journal;
 
 import gr.ihu.ict.escapehub.mission.domain.MissionSession;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +43,7 @@ public class ExplorationFindingService {
             );
         }
 
-        if (repository.existsBySession_IdAndSourceId(
+        if (repository.existsBySessionIdAndSourceId(
                 sessionId, sourceId)) {
 
             throw new ResponseStatusException(
@@ -70,14 +71,15 @@ public class ExplorationFindingService {
                 saved.getCollectedAt()
         );
     }
+
     @Transactional(readOnly = true)
-    public java.util.List<JournalEntryResponse> getFindings(
+    public List<JournalEntryResponse> getFindings(
             Long sessionId
     ) {
         journalService.getAuthorizedSession(sessionId);
 
         return repository
-                .findBySession_IdOrderByCollectedAtAsc(sessionId)
+                .findBySessionIdOrderByCollectedAtAsc(sessionId)
                 .stream()
                 .map(finding -> new JournalEntryResponse(
                         finding.getId(),
