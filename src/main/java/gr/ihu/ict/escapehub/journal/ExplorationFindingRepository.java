@@ -1,15 +1,15 @@
 package gr.ihu.ict.escapehub.journal;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ExplorationFindingRepository
         extends JpaRepository<ExplorationFinding, Long> {
 
     List<ExplorationFinding>
-    findBySession_IdOrderByCollectedAtAsc(Long sessionId);
+    findBySessionIdOrderByCollectedAtAsc(Long sessionId);
 
-    boolean existsBySession_IdAndSourceId(
+    boolean existsBySessionIdAndSourceId(
             Long sessionId,
             String sourceId
     );
