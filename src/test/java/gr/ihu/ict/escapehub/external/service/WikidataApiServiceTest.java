@@ -14,6 +14,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import gr.ihu.ict.escapehub.external.domain.DataSnapshot;
+
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class WikidataApiServiceTest {
 
@@ -67,4 +72,127 @@ class WikidataApiServiceTest {
 
         verifyNoInteractions(wikidataClient);
     }
+
+    @Test
+    void shouldUseSnapshotWhenWikidataApiFails() {
+        WikidataClient client = mock(WikidataClient.class);
+        DataSnapshotService snapshotService = mock(DataSnapshotService.class);
+        DataSnapshot snapshot = mock(DataSnapshot.class);
+
+        when(client.getEntity("Q47152"))
+                .thenThrow(new RuntimeException("Simulated API failure"));
+
+        when(snapshot.getPayload())
+                .thenReturn("{\"entities\":{\"Q47152\":{\"id\":\"Q47152\"}}}");
+
+        when(snapshotService.getLatestSnapshot(
+                1L, "WIKIDATA", "getEntity|Q47152"
+        )).thenReturn(snapshot);
+
+        ExternalApiExecutor executor = new ExternalApiExecutor(
+                snapshotService,
+                new ObjectMapper(),
+                ExternalApiMode.LIVE
+        );
+
+        WikidataApiService service = new WikidataApiService(
+                client,
+                executor,
+                new ObjectMapper()
+        );
+
+        JsonNode result = service.getEntity(1L, "Q47152");
+
+        assertEquals(
+                "Q47152",
+                result.path("entities")
+                        .path("Q47152")
+                        .path("id")
+                        .asText()
+        );
+
+        verify(client, times(3)).getEntity("Q47152");
+
+        verify(snapshotService).getLatestSnapshot(
+                1L, "WIKIDATA", "getEntity|Q47152"
+        );
+
+        verify(snapshotService, never())
+                .saveSnapshot(any(), any(), any(), any());
+    }
+
+    @Test
+    void shouldFailWhenWikidataAndSnapshotAreUnavailable() {
+        WikidataClient client = mock(WikidataClient.class);
+        DataSnapshotService snapshotService = mock(DataSnapshotService.class);
+
+        when(client.getEntity("Q47152"))
+                .thenThrow(new RuntimeException("Simulated API failure"));
+
+        when(snapshotService.getLatestSnapshot(
+                1L, "WIKIDATA", "getEntity|Q47152"
+        )).thenThrow(new IllegalStateException("Snapshot not found"));
+
+        ExternalApiExecutor executor = new ExternalApiExecutor(
+                snapshotService,
+                new ObjectMapper(),
+                ExternalApiMode.LIVE
+        );
+
+        WikidataApiService service = new WikidataApiService(
+                client,
+                executor,
+                new ObjectMapper()
+        );
+
+        assertThrows(
+                ExternalApiUnavailableException.class,
+                () -> service.getEntity(1L, "Q47152")
+        );
+
+        verify(client, times(3)).getEntity("Q47152");
+
+        verify(snapshotService).getLatestSnapshot(
+                1L, "WIKIDATA", "getEntity|Q47152"
+        );
+    }
+
+    @Test
+    void shouldNotCallWikidataInSnapshotMode() {
+        WikidataClient client = mock(WikidataClient.class);
+        DataSnapshotService snapshotService = mock(DataSnapshotService.class);
+        DataSnapshot snapshot = mock(DataSnapshot.class);
+
+        when(snapshot.getPayload())
+                .thenReturn("{\"entities\":{\"Q47152\":{\"id\":\"Q47152\"}}}");
+
+        when(snapshotService.getLatestSnapshot(
+                1L, "WIKIDATA", "getEntity|Q47152"
+        )).thenReturn(snapshot);
+
+        ExternalApiExecutor executor = new ExternalApiExecutor(
+                snapshotService,
+                new ObjectMapper(),
+                ExternalApiMode.SNAPSHOT
+        );
+
+        WikidataApiService service = new WikidataApiService(
+                client,
+                executor,
+                new ObjectMapper()
+        );
+
+        JsonNode result = service.getEntity(1L, "Q47152");
+
+        assertEquals(
+                "Q47152",
+                result.path("entities")
+                        .path("Q47152")
+                        .path("id")
+                        .asText()
+        );
+
+        verifyNoInteractions(client);
+    }
+
 }
