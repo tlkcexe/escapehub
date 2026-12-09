@@ -109,4 +109,33 @@ public class Puzzle {
                 .toList();
     }
 
+
+    public Long getSnapshotId() {
+        if (configuration == null) {
+            return null;
+        }
+
+        Object value = configuration.get("snapshotId");
+
+        if (value == null) {
+            return null;
+        }
+
+        if (value instanceof Number number) {
+            long id = number.longValue();
+
+            if (id <= 0 || Double.isFinite(number.doubleValue())
+                    && number.doubleValue() != id) {
+                throw new IllegalStateException(
+                        "Invalid snapshot ID in puzzle configuration"
+                );
+            }
+
+            return id;
+        }
+
+        throw new IllegalStateException(
+                "Snapshot ID must be a positive number"
+        );
+    }
 }
