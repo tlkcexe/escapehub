@@ -3,6 +3,7 @@ package gr.ihu.ict.escapehub.mission.engine;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import gr.ihu.ict.escapehub.external.service.ExternalApiExecutor;
 import gr.ihu.ict.escapehub.external.service.ExternalApiUnavailableException;
 import gr.ihu.ict.escapehub.mission.domain.Puzzle;
@@ -14,6 +15,7 @@ public class ExternalDataPuzzleEngine {
     private final ExternalApiExecutor externalApiExecutor;
     private final ObjectMapper objectMapper;
 
+    @SuppressFBWarnings("EI_EXPOSE_REP2")
     public ExternalDataPuzzleEngine(
             ExternalApiExecutor externalApiExecutor,
             ObjectMapper objectMapper
