@@ -8,6 +8,7 @@ import gr.ihu.ict.escapehub.mission.domain.MissionSession;
 import gr.ihu.ict.escapehub.mission.domain.Stage;
 import gr.ihu.ict.escapehub.mission.domain.StageProgress;
 import gr.ihu.ict.escapehub.team.Team;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,5 +61,18 @@ public class MissionSessionService {
         }
 
         return savedSession;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<MissionSession> findActiveSession(
+            Long teamId,
+            Long missionId
+    ) {
+        return missionSessionRepository
+                .findByTeamIdAndMissionIdAndStatus(
+                        teamId,
+                        missionId,
+                        IN_PROGRESS
+                );
     }
 }
