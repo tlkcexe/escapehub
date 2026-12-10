@@ -23,12 +23,12 @@ management:
 escapehub:
   wikidata:
     base-url: https://www.wikidata.org/w/api.php
-    user-agent: EscapeHub/0.2.0 (IHU ICT Educational Project)
+    user-agent: EscapeHub/0.3.0 (IHU ICT Educational Project)
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
   openlibrary:
     base-url: https://openlibrary.org
-    user-agent: EscapeHub/0.2.0 (IHU ICT Educational Project)
+    user-agent: EscapeHub/0.3.0 (IHU ICT Educational Project)
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
 
