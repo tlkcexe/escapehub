@@ -46,7 +46,7 @@ public final class WikidataSnapshotCaptureTool {
                     .uri(URI.create(url))
                     .timeout(Duration.ofSeconds(15))
                     .header("User-Agent",
-                            "EscapeHub/0.2.0 (IHU ICT Educational Project)")
+                            "EscapeHub/0.3.0 (IHU ICT Educational Project)")
                     .GET()
                     .build();
 
