@@ -12,8 +12,8 @@ public interface MissionSessionRepository
             Long missionId,
             String status
     );
-
-    Optional<MissionSession> findByTeamIdAndMissionIdAndStatus(
+    java.util.Optional<MissionSession>
+    findByTeamIdAndMissionIdAndStatus(
             Long teamId,
             Long missionId,
             String status

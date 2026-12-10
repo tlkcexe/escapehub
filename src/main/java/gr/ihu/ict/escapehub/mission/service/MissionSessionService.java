@@ -62,9 +62,8 @@ public class MissionSessionService {
 
         return savedSession;
     }
-
     @Transactional(readOnly = true)
-    public Optional<MissionSession> findActiveSession(
+    public java.util.Optional<MissionSession> getActiveSession(
             Long teamId,
             Long missionId
     ) {

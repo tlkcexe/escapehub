@@ -1,6 +1,7 @@
-
 package gr.ihu.ict.escapehub.mission.domain;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import gr.ihu.ict.escapehub.mission.engine.SequentialPuzzleEngine;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,10 +12,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import gr.ihu.ict.escapehub.mission.engine.SequentialPuzzleEngine;
-import java.util.List;
-
 import java.time.Instant;
+import java.util.List;
 
 @Entity
 @Table(
@@ -51,12 +50,11 @@ public class PuzzleProgress {
         // Required by JPA
     }
 
-
+    @SuppressFBWarnings("EI_EXPOSE_REP2")
     public PuzzleProgress(MissionSession session, Puzzle puzzle) {
         this.session = session;
         this.puzzle = puzzle;
     }
-
 
     public void markSolved() {
         if (solved) {
@@ -111,6 +109,7 @@ public class PuzzleProgress {
         return session;
     }
 
+    @SuppressFBWarnings("EI_EXPOSE_REP")
     public Puzzle getPuzzle() {
         return puzzle;
     }

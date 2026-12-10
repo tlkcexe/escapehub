@@ -1,6 +1,6 @@
-
 package gr.ihu.ict.escapehub.mission.domain;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -37,7 +37,7 @@ public class Evidence {
         // Required by JPA
     }
 
-
+    @SuppressFBWarnings("EI_EXPOSE_REP2")
     public Evidence(Stage stage, Puzzle puzzle,
                     String title, String description) {
         this.stage = stage;
@@ -45,7 +45,6 @@ public class Evidence {
         this.title = title;
         this.description = description;
     }
-
 
     public Long getId() {
         return id;
@@ -55,6 +54,7 @@ public class Evidence {
         return stage;
     }
 
+    @SuppressFBWarnings("EI_EXPOSE_REP")
     public Puzzle getPuzzle() {
         return puzzle;
     }
