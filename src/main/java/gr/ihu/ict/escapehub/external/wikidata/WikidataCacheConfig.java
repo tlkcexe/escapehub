@@ -1,4 +1,3 @@
-
 package gr.ihu.ict.escapehub.external.wikidata;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -19,7 +18,10 @@ public class WikidataCacheConfig {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager(
                 "wikidataSearch",
                 "wikidataEntities",
-                "wikidataClaims"
+                "wikidataClaims",
+                "openLibrarySearch",
+                "openLibraryWorks",
+                "openLibraryAuthors"
         );
 
         cacheManager.setCaffeine(Caffeine.newBuilder()
