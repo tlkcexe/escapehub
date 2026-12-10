@@ -243,7 +243,7 @@ async function loadMissions() {
             button.textContent = "Επιλογή αποστολής";
 
             button.addEventListener("click", () => {
-                alert("Επέλεξες: " + mission.title);
+                openExploration(mission);
             });
 
             card.append(
@@ -454,3 +454,411 @@ async function loadTeams() {
 
 document.getElementById("refresh-teams")
     .addEventListener("click", loadTeams);
+let explorationMission = null;
+let explorationSessionId = null;
+
+function openExploration(mission) {
+    explorationMission = mission;
+    explorationSessionId = null;
+
+    const section = document.getElementById(
+        "exploration-section"
+    );
+
+    section.hidden = false;
+
+    section.querySelector("h2").textContent =
+        "Εξερεύνηση: " + mission.title;
+
+    document.getElementById(
+        "exploration-routes"
+    ).replaceChildren();
+
+    document.getElementById(
+        "exploration-results"
+    ).replaceChildren();
+
+    document.getElementById(
+        "exploration-journal"
+    ).replaceChildren();
+
+    document.getElementById(
+        "exploration-message"
+    ).textContent = "";
+
+    section.scrollIntoView({
+        behavior: "smooth"
+    });
+    loadExplorationTeams();
+}
+async function loadExplorationTeams() {
+    const select = document.getElementById(
+        "exploration-team"
+    );
+
+    const message = document.getElementById(
+        "exploration-message"
+    );
+
+    select.replaceChildren();
+
+    try {
+        const teams = await apiRequest("/api/v1/teams");
+
+        if (teams.length === 0) {
+            message.textContent =
+                "Πρέπει πρώτα να δημιουργήσεις ή να συμμετάσχεις σε ομάδα.";
+            return;
+        }
+
+        teams.forEach(team => {
+            const option = document.createElement("option");
+
+            option.value = team.id;
+            option.textContent = team.name;
+
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+async function startExploration() {
+    const teamId = document.getElementById(
+        "exploration-team"
+    ).value;
+
+    const message = document.getElementById(
+        "exploration-message"
+    );
+
+    if (!teamId || !explorationMission) {
+        message.textContent =
+            "Επίλεξε ομάδα και αποστολή.";
+        return;
+    }
+
+    const missionId = explorationMission.databaseId;
+
+    if (!missionId) {
+        message.textContent =
+            "Η αποστολή δεν είναι διαθέσιμη στη βάση.";
+        return;
+    }
+
+    try {
+        let session;
+
+        try {
+            session = await apiRequest(
+                `/api/v1/teams/${teamId}/missions/${missionId}/active`
+            );
+        } catch (error) {
+            if (error.status !== 404) {
+                throw error;
+            }
+
+            session = await apiRequest(
+                `/api/v1/teams/${teamId}/missions/${missionId}/start`,
+                "POST"
+            );
+        }
+
+        explorationSessionId = session.id;
+
+        message.textContent =
+            "Η εξερεύνηση ξεκίνησε!";
+
+        await loadExplorationRoutes();
+        await loadExplorationJournal();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+async function openExplorationStage(stageId) {
+    const container = document.getElementById(
+        "exploration-stages"
+    );
+
+    try {
+        const stage = await apiRequest(
+            `/api/v1/sessions/${explorationSessionId}/stages/${stageId}`
+        );
+
+        let details = document.getElementById(
+            "exploration-stage-details"
+        );
+
+        if (!details) {
+            details = document.createElement("div");
+            details.id = "exploration-stage-details";
+            container.appendChild(details);
+        }
+
+        details.innerHTML = "";
+        details.className = "exploration-result";
+
+        const title = document.createElement("h4");
+        title.textContent = stage.title;
+
+        const description = document.createElement("p");
+        description.textContent = stage.description || "";
+
+        details.appendChild(title);
+        details.appendChild(description);
+
+    } catch (error) {
+        document.getElementById(
+            "exploration-message"
+        ).textContent = error.message;
+    }
+}
+async function loadExplorationStages(routeId) {
+    const container = document.getElementById(
+        "exploration-stages"
+    );
+
+    container.textContent = "Φόρτωση σταδίων...";
+
+    try {
+        const stages = await apiRequest(
+            `/api/v1/sessions/${explorationSessionId}/routes/${routeId}/stages`
+        );
+
+        container.innerHTML = "";
+
+        if (stages.length === 0) {
+            container.textContent =
+                "Δεν υπάρχουν προσβάσιμα στάδια.";
+            return;
+        }
+
+        stages.forEach(stage => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = stage.title;
+
+            button.addEventListener("click", () => {
+                openExplorationStage(stage.id);
+            });
+
+            container.appendChild(button);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+async function loadExplorationRoutes() {
+    const container = document.getElementById(
+        "exploration-routes"
+    );
+
+    const routes = await apiRequest(
+        `/api/v1/sessions/${explorationSessionId}/routes`
+    );
+
+    container.innerHTML = "";
+
+    if (routes.length === 0) {
+        container.textContent =
+            "Δεν υπάρχουν διαθέσιμες διαδρομές.";
+        return;
+    }
+
+    routes.forEach(route => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent =
+            route.title + " - " + route.state;
+
+        button.addEventListener("click", () => {
+            loadExplorationStages(route.id);
+        });
+
+        container.appendChild(button);
+    });
+
+    const stages = document.createElement("div");
+    stages.id = "exploration-stages";
+    container.appendChild(stages);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById(
+        "start-exploration"
+    ).addEventListener("click", startExploration);
+});
+async function searchExploration(event) {
+    event.preventDefault();
+
+    const query = document.getElementById(
+        "exploration-query"
+    ).value.trim();
+
+    const results = document.getElementById(
+        "exploration-results"
+    );
+
+    if (!query) {
+        return;
+    }
+
+    results.textContent = "Αναζήτηση...";
+
+    try {
+        const response = await fetch(
+            "/api/v1/wikidata/search?query=" +
+            encodeURIComponent(query)
+        );
+
+        if (!response.ok) {
+            throw new Error("Αποτυχία αναζήτησης.");
+        }
+
+        const data = await response.json();
+
+        results.replaceChildren();
+
+        if (data.length === 0) {
+            results.textContent =
+                "Δεν βρέθηκαν αποτελέσματα.";
+            return;
+        }
+
+        data.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "exploration-result";
+
+            const title = document.createElement("h4");
+            title.textContent = item.label || item.id;
+
+            const description = document.createElement("p");
+            description.textContent =
+                item.description || "Χωρίς περιγραφή";
+
+            card.appendChild(title);
+            card.appendChild(description);
+            const saveButton = document.createElement("button");
+
+            saveButton.type = "button";
+            saveButton.textContent = "Καταχώριση στο ημερολόγιο";
+
+            saveButton.addEventListener("click", () => {
+                saveExplorationFinding(item);
+            });
+
+            card.appendChild(saveButton);
+
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+        results.textContent = error.message;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById(
+        "exploration-search-form"
+    ).addEventListener("submit", searchExploration);
+});
+async function loadExplorationJournal() {
+    const container = document.getElementById(
+        "exploration-journal"
+    );
+
+    if (!explorationSessionId) {
+        return;
+    }
+
+    try {
+        const evidence = await apiRequest(
+            `/api/v1/sessions/${explorationSessionId}/journal`
+        );
+
+        const findings = await apiRequest(
+            `/api/v1/sessions/${explorationSessionId}/journal/findings`
+        );
+
+        const entries = [...evidence, ...findings];
+
+        entries.sort((a, b) =>
+            new Date(a.collectedAt) - new Date(b.collectedAt)
+        );
+
+        container.replaceChildren();
+
+        if (entries.length === 0) {
+            container.textContent =
+                "Δεν υπάρχουν καταχωρισμένα ευρήματα.";
+            return;
+        }
+
+        entries.forEach(entry => {
+            const item = document.createElement("p");
+
+            item.className = "exploration-result";
+
+            const title = document.createElement("h4");
+            title.textContent = entry.title;
+
+            const description = document.createElement("p");
+            description.textContent = entry.description || "";
+
+            const date = document.createElement("small");
+            date.textContent = new Date(
+                entry.collectedAt
+            ).toLocaleString("el-GR");
+
+            item.appendChild(title);
+            item.appendChild(description);
+            item.appendChild(date);
+
+            container.appendChild(item);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+async function saveExplorationFinding(item) {
+    const message = document.getElementById(
+        "exploration-message"
+    );
+
+    if (!explorationSessionId) {
+        message.textContent =
+            "Πρέπει πρώτα να ξεκινήσεις την εξερεύνηση.";
+        return;
+    }
+
+    try {
+        await apiRequest(
+            `/api/v1/sessions/${explorationSessionId}/journal/findings`,
+            "POST",
+            {
+                sourceId: item.id,
+                title: item.label || item.id,
+                description: item.description || ""
+            }
+        );
+
+        message.textContent =
+            "Το εύρημα καταχωρίστηκε επιτυχώς!";
+
+        await loadExplorationJournal();
+
+    } catch (error) {
+        if (error.status === 409) {
+            message.textContent =
+                "Το εύρημα έχει ήδη καταχωριστεί.";
+        } else {
+            message.textContent = error.message;
+        }
+    }
+}

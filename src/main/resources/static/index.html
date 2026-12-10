@@ -167,7 +167,50 @@
         </div>
 
     </section>
+    <!-- US-39: Εξερεύνηση και αναζήτηση -->
 
+    <section id="exploration-section" hidden>
+
+        <h2>Εξερεύνηση αποστολής</h2>
+
+        <h3>Επιλογή ομάδας</h3>
+
+        <select id="exploration-team"></select>
+
+        <button id="start-exploration" type="button">
+            Έναρξη εξερεύνησης
+        </button>
+
+        <h3>Διαδρομές αποστολής</h3>
+
+        <div id="exploration-routes"></div>
+
+        <h3>Αναζήτηση πληροφοριών</h3>
+
+        <form id="exploration-search-form">
+
+            <input id="exploration-query"
+                   type="search"
+                   placeholder="Αναζήτηση στο Wikidata"
+                   required>
+
+            <button type="submit">
+                Αναζήτηση
+            </button>
+
+        </form>
+
+        <h3>Αποτελέσματα αναζήτησης</h3>
+
+        <div id="exploration-results"></div>
+
+        <h3>Ημερολόγιο ευρημάτων</h3>
+
+        <div id="exploration-journal"></div>
+
+        <p id="exploration-message" role="status"></p>
+
+    </section>
 </main>
 
 </body>
