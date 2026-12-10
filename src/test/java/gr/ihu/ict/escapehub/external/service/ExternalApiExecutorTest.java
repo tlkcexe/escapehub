@@ -10,6 +10,7 @@ import gr.ihu.ict.escapehub.mission.domain.Puzzle;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import java.util.concurrent.Callable;
 
 class ExternalApiExecutorTest {
 
@@ -328,4 +329,37 @@ class ExternalApiExecutorTest {
 
         verifyNoInteractions(dataSnapshotService);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldRecoverAfterInvalidApiResponse() throws Exception {
+        Callable<String> apiCall = mock(Callable.class);
+
+        when(apiCall.call()).thenReturn(
+                "invalid JSON",
+                "{\"result\":\"recovered\"}"
+        );
+
+        String response = executor.executeWithFallback(
+                apiCall,
+                1L,
+                "WIKIDATA",
+                "Q123"
+        );
+
+        assertEquals("{\"result\":\"recovered\"}", response);
+
+        verify(apiCall, times(2)).call();
+
+        verify(dataSnapshotService).saveSnapshot(
+                1L,
+                "WIKIDATA",
+                "Q123",
+                response
+        );
+
+        verify(dataSnapshotService, never())
+                .getLatestSnapshot(any(), any(), any());
+    }
+
 }
