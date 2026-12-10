@@ -67,4 +67,22 @@ class StageProgressTest {
 
         assertThrows(IllegalStateException.class, progress::unlock);
     }
+
+    @Test
+    void invalidTransitionPreservesStageProgress() {
+        StageProgress stageProgress = new StageProgress(
+                mock(MissionSession.class),
+                mock(Stage.class)
+        );
+
+        assertThrows(
+                IllegalStateException.class,
+                stageProgress::complete
+        );
+
+        assertEquals(StageState.LOCKED, stageProgress.getAccessState());
+        assertEquals("NOT_STARTED", stageProgress.getStatus());
+        assertNull(stageProgress.getCompletedAt());
+    }
+
 }

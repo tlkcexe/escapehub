@@ -65,4 +65,46 @@ public class StageController {
                 "isFinal", stage.isFinal()
         );
     }
+
+    @Transactional(readOnly = true)
+    @GetMapping("/{sessionId}/routes/{routeId}/stages")
+    public java.util.List<Map<String, Object>> getRouteStages(
+            @PathVariable Long sessionId,
+            @PathVariable Long routeId,
+            Principal principal
+    ) {
+        MissionSession session = missionSessionRepository
+                .findById(sessionId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Session not found"
+                ));
+
+        teamAccessService.requireTeamMember(
+                principal.getName(),
+                session.getTeam().getId()
+        );
+
+        return stageRepository.findByRouteId(routeId)
+                .stream()
+                .filter(stage -> stage.getMission().getId()
+                        .equals(session.getMission().getId()))
+                .filter(stage -> {
+                    try {
+                        stageAccessService.validateAccess(
+                                sessionId, stage.getId()
+                        );
+                        return true;
+                    } catch (
+                            gr.ihu.ict.escapehub.mission.engine.StageLockedException e
+                    ) {
+                        return false;
+                    }
+                })
+                .map(stage -> Map.<String, Object>of(
+                        "id", stage.getId(),
+                        "title", stage.getTitle()
+                ))
+                .toList();
+    }
 }

@@ -1,0 +1,19 @@
+{
+  "key": "/works/OL450063W",
+  "title": "Frankenstein; or, The Modern Prometheus",
+  "description": {
+    "type": "/type/text",
+    "value": "A gothic novel about Victor Frankenstein."
+  },
+  "subjects": ["Monsters", "Science fiction"],
+  "authors": [
+    {
+      "author": {
+        "key": "/authors/OL25342A"
+      }
+    }
+  ],
+  "identifiers": {
+    "wikidata": ["Q150827"]
+  }
+}

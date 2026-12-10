@@ -50,4 +50,13 @@ public class DataSnapshotService {
                                 + " and reference " + sourceReference
                 ));
     }
+
+    @Transactional(readOnly = true)
+    public DataSnapshot getSnapshotById(Long snapshotId) {
+        return dataSnapshotRepository.findById(snapshotId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Snapshot not found with ID: " + snapshotId
+                ));
+    }
+
 }

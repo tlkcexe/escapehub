@@ -31,3 +31,6 @@ escapehub:
     user-agent: EscapeHub/0.2.0 (IHU ICT Educational Project)
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
+
+  external-api:
+    mode: ${EXTERNAL_API_MODE:SNAPSHOT}
