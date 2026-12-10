@@ -6,8 +6,10 @@ import gr.ihu.ict.escapehub.mission.service.MissionSessionService;
 import gr.ihu.ict.escapehub.team.Team;
 import gr.ihu.ict.escapehub.team.data.TeamRepository;
 import gr.ihu.ict.escapehub.user.TeamAccessService;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,7 +48,8 @@ public class MissionSessionController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Team not found"));
 
-        teamAccessService.requireTeamCreator(authentication.getName(), teamId);
+        teamAccessService.requireTeamCreator(
+                authentication.getName(), teamId);
 
         Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -58,5 +61,32 @@ public class MissionSessionController {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, exception.getMessage());
         }
+    }
+
+    @GetMapping("/{teamId}/missions/{missionId}/active")
+    public Map<String, Object> getActiveSession(
+            @PathVariable Long teamId,
+            @PathVariable Long missionId,
+            Authentication authentication
+    ) {
+        teamAccessService.requireTeamMember(
+                authentication.getName(), teamId
+        );
+
+        MissionSession session = missionSessionService
+                .getActiveSession(teamId, missionId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Δεν υπάρχει ενεργή αποστολή."
+                ));
+
+        return Map.of(
+                "id", session.getId(),
+                "sessionId", session.getId(),
+                "teamId", teamId,
+                "missionId", missionId,
+                "status", session.getStatus(),
+                "startedAt", session.getStartedAt()
+        );
     }
 }

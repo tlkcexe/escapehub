@@ -18,6 +18,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/missions")
 public class MissionCatalogController {
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final MissionRepository missionRepository;
+
+    public MissionCatalogController(
+            MissionRepository missionRepository
+    ) {
+        this.missionRepository = missionRepository;
+    }
     // Προσθέτουμε εδώ τα αρχεία JSON των διαθέσιμων αποστολών.
     private static final List<String> MISSION_FILES = List.of(
             "villa-diodati.json"
@@ -41,9 +48,15 @@ public class MissionCatalogController {
                         sources.add(source.path("name").asText());
                     }
 
+                    var matchingMissions = missionRepository.findByTitle(
+                            mission.path("title").asText()
+                    );
 
-                missions.add(Map.of(
+                    long databaseId = matchingMissions.size() == 1
+                            ? matchingMissions.get(0).getId()
+                            : 0L;                missions.add(Map.of(
                         "id", mission.path("id").asText(),
+                            "databaseId", databaseId,
                         "title", mission.path("title").asText(),
                         "description", mission.path("description").asText(),
                         "routeCount", mission.path("routes").size(),

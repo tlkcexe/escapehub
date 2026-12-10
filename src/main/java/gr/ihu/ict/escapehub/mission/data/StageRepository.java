@@ -9,4 +9,6 @@ public interface StageRepository
         extends JpaRepository<Stage, Long> {
 
     List<Stage> findByMissionId(Long missionId);
+
+    List<Stage> findByRouteId(Long routeId);
 }
