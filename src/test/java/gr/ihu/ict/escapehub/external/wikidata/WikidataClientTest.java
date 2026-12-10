@@ -18,7 +18,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class WikidataClientTest {
 
     private static final String BASE_URL = "https://www.wikidata.org/w/api.php";
-    private static final String USER_AGENT = "EscapeHub/0.2.0 (Test)";
+    private static final String USER_AGENT = "EscapeHub/0.3.0 (Test)";
 
     private MockRestServiceServer server;
     private WikidataClient client;

@@ -9,7 +9,31 @@
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-03
+## [0.3.0] - 10-12-2026
+
+Sprint 2: γρίφοι, εξωτερικά δεδομένα (Wikidata, Open Library), σταθερότητα μέσω snapshots και αποθήκευση προόδου. Το backend των γρίφων είναι διαθέσιμο μέσω REST API· το UI επίλυσης γρίφων δεν περιλαμβάνεται ακόμα.
+
+### Added
+- Διαδοχικοί γρίφοι (sequential puzzles): ενέργειες που πρέπει να εκτελεστούν με συγκεκριμένη σειρά, αποθήκευση προόδου (migration `V7`) και endpoint `POST /api/v1/sessions/{sessionId}/puzzles/{puzzleId}/actions` (US-40).
+- Γρίφος εξωτερικών δεδομένων με επικύρωση απάντησης μέσω Wikidata και endpoint `POST /api/v1/sessions/{sessionId}/puzzles/{puzzleId}/answer` (migration `V9`).
+- Wikidata client με cache, rate limiter και mapper, και endpoint αναζήτησης `GET /api/v1/wikidata/search`.
+- Open Library client με rate limiter, χειρισμό σφαλμάτων και mapper αποκρίσεων (US-30, US-31). Δεν είναι ακόμα συνδεδεμένος με endpoint ή γρίφο.
+- Λειτουργία `LIVE`/`SNAPSHOT` για τα εξωτερικά APIs μέσω `escapehub.external-api.mode` (μεταβλητή `EXTERNAL_API_MODE`, προεπιλογή `SNAPSHOT`), πίνακας `data_snapshot` (`V8`), pinned snapshots και εργαλείο λήψης Wikidata fixtures με metadata (US-34).
+- ADR-0001 για τη στρατηγική snapshots (US-35).
+- Αποθήκευση και συνέχιση προόδου: `GET /api/v1/teams/{teamId}/missions/{missionId}/active` και `GET /api/v1/sessions/{sessionId}/progress` (US-37).
+- Ευρήματα εξερεύνησης (`exploration_findings`, `V11`), αποστολή εξερεύνησης (`V12`) και UI εξερεύνησης/αναζήτησης (US-39).
+- Αυτοματοποιημένα tests για μεταβάσεις κατάστασης, αποτυχίες API, μη έγκυρο JSON και snapshot fallback, χωρίς πραγματικές κλήσεις σε εξωτερικά APIs (US-41).
+
+### Changed
+- Το `GET .../missions/{missionId}/active` επιστρέφει πλέον `id`, `sessionId`, `teamId`, `missionId`, `status` και `startedAt` (πριν μόνο `id`).
+- Η μέθοδος `MissionSessionService.findActiveSession` μετονομάστηκε σε `getActiveSession`.
+
+### Known limitations
+- Το web UI δεν καλεί ακόμα τα endpoints επίλυσης γρίφων (`/actions`, `/answer`) ούτε το `/progress`.
+- Η επικύρωση απαντήσεων χρησιμοποιεί τα snapshots μόνο στον γρίφο εξωτερικών δεδομένων· η πλήρης ενσωμάτωση παραμένει εκκρεμής (βλ. ADR-0001).
+- Το Open Library δεν χρησιμοποιείται ακόμα από την ροή του παιχνιδιού.
+
+## [0.2.0] - 03-12-2026
 
 Πρώτη εκτελέσιμη έκδοση (Sprint 1): χρήστες, ασφάλεια, ομάδες παικτών, κατάλογος αποστολών, βασικός μηχανισμός σταδίων/στοιχείων και web UI.
 
@@ -25,7 +49,7 @@
 ### Fixed
 - Προσθήκη PostgreSQL service στο workflow `release.yml` ώστε τα integration tests να εκτελούνται επιτυχώς κατά τη δημιουργία έκδοσης.
 
-## [0.1.0] - 2026-11-26
+## [0.1.0] - 26-11-2026
 
 Πρώτη έκδοση (Sprint 0): υποδομή έργου, project skeleton, CI/CD και τεκμηρίωση ανάλυσης και σχεδίασης.
 Δεν περιλαμβάνει ακόμα λειτουργικότητα παιχνιδιού.
@@ -66,3 +90,4 @@
 
 [Unreleased]: https://github.com/tlkcexe/escapehub/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/tlkcexe/escapehub/releases/tag/v0.1.0
+ 
