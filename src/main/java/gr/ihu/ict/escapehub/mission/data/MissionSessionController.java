@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/api/v1/teams")
@@ -63,8 +62,9 @@ public class MissionSessionController {
                     HttpStatus.CONFLICT, exception.getMessage());
         }
     }
+
     @GetMapping("/{teamId}/missions/{missionId}/active")
-    public java.util.Map<String, Long> getActiveSession(
+    public Map<String, Object> getActiveSession(
             @PathVariable Long teamId,
             @PathVariable Long missionId,
             Authentication authentication
@@ -80,6 +80,13 @@ public class MissionSessionController {
                         "Δεν υπάρχει ενεργή αποστολή."
                 ));
 
-        return java.util.Map.of("id", session.getId());
+        return Map.of(
+                "id", session.getId(),
+                "sessionId", session.getId(),
+                "teamId", teamId,
+                "missionId", missionId,
+                "status", session.getStatus(),
+                "startedAt", session.getStartedAt()
+        );
     }
 }
