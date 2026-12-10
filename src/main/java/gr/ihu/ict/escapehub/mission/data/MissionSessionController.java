@@ -6,15 +6,16 @@ import gr.ihu.ict.escapehub.mission.service.MissionSessionService;
 import gr.ihu.ict.escapehub.team.Team;
 import gr.ihu.ict.escapehub.team.data.TeamRepository;
 import gr.ihu.ict.escapehub.user.TeamAccessService;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/api/v1/teams")
@@ -47,7 +48,8 @@ public class MissionSessionController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Team not found"));
 
-        teamAccessService.requireTeamCreator(authentication.getName(), teamId);
+        teamAccessService.requireTeamCreator(
+                authentication.getName(), teamId);
 
         Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -60,8 +62,9 @@ public class MissionSessionController {
                     HttpStatus.CONFLICT, exception.getMessage());
         }
     }
+
     @GetMapping("/{teamId}/missions/{missionId}/active")
-    public java.util.Map<String, Long> getActiveSession(
+    public Map<String, Object> getActiveSession(
             @PathVariable Long teamId,
             @PathVariable Long missionId,
             Authentication authentication
@@ -77,6 +80,13 @@ public class MissionSessionController {
                         "Δεν υπάρχει ενεργή αποστολή."
                 ));
 
-        return java.util.Map.of("id", session.getId());
+        return Map.of(
+                "id", session.getId(),
+                "sessionId", session.getId(),
+                "teamId", teamId,
+                "missionId", missionId,
+                "status", session.getStatus(),
+                "startedAt", session.getStartedAt()
+        );
     }
 }
