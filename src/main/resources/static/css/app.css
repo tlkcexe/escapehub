@@ -129,3 +129,63 @@ button:hover:not(:disabled) {
     padding: 10px;
     border-bottom: 1px solid #405065;
 }
+/* US-39: Exploration and Search UI */
+
+#exploration-section {
+    margin-top: 30px;
+    padding: 24px;
+    border: 1px solid #80808050;
+    border-radius: 12px;
+}
+
+#exploration-section h3 {
+    margin-top: 25px;
+    margin-bottom: 12px;
+}
+
+#exploration-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#exploration-query {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+#exploration-team {
+    padding: 10px;
+    margin-right: 10px;
+    border-radius: 8px;
+}
+
+.exploration-result {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #80808050;
+    border-radius: 10px;
+}
+
+.exploration-result h4 {
+    margin: 0 0 8px;
+}
+
+.exploration-result button {
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+#exploration-routes p {
+    padding: 12px;
+    border: 1px solid #80808050;
+    border-radius: 8px;
+}
+
+#exploration-message {
+    margin-top: 16px;
+    font-weight: bold;
+}
