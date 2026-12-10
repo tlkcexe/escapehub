@@ -138,4 +138,17 @@ public class Puzzle {
                 "Snapshot ID must be a positive number"
         );
     }
+    public void setSnapshotId(Long snapshotId) {
+        if (snapshotId == null || snapshotId <= 0) {
+            throw new IllegalArgumentException(
+                    "Snapshot ID must be positive"
+            );
+        }
+
+        if (configuration == null) {
+            configuration = new HashMap<>();
+        }
+
+        configuration.put("snapshotId", snapshotId);
+    }
 }
