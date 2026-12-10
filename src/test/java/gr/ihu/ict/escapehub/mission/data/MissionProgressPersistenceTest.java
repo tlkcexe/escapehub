@@ -157,7 +157,7 @@ class MissionProgressPersistenceTest {
             transactionTemplate.executeWithoutResult(status -> {
 
                 MissionSession session = missionSessionService
-                        .findActiveSession(
+                        .getActiveSession(
                                 ids.get("teamId"),
                                 ids.get("missionId"))
                         .orElseThrow();
