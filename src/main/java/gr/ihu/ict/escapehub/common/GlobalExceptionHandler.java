@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import gr.ihu.ict.escapehub.external.service.ExternalApiUnavailableException;
+import gr.ihu.ict.escapehub.mission.engine.CollaborativeRuleException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -101,6 +102,26 @@ public class GlobalExceptionHandler {
                 "status", HttpStatus.SERVICE_UNAVAILABLE.value(),
                 "message", "Η εξωτερική υπηρεσία δεν είναι προσωρινά διαθέσιμη. "
                         + "Δοκιμάστε ξανά αργότερα."
+        ));
+    }
+
+    @ExceptionHandler(CollaborativeRuleException.class)
+    public ResponseEntity<Map<String, Object>> handleCollaborativeRule(
+            CollaborativeRuleException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "status", HttpStatus.CONFLICT.value(),
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
+            IllegalArgumentException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "status", HttpStatus.BAD_REQUEST.value(),
+                "message", ex.getMessage()
         ));
     }
 }

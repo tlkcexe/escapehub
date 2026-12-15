@@ -109,6 +109,42 @@ public class Puzzle {
                 .toList();
     }
 
+    public Map<String, String> getCollaborativeParts() {
+        if (!"COLLABORATIVE".equals(type)) {
+            throw new IllegalStateException("Not a collaborative puzzle");
+        }
+
+        Object value = configuration == null
+                ? null
+                : configuration.get("parts");
+
+        if (!(value instanceof Map<?, ?> rawParts) || rawParts.size() < 2) {
+            throw new IllegalStateException("Collaborative puzzle requires at least two parts");
+        }
+
+        Map<String, String> parts = new java.util.LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : rawParts.entrySet()) {
+            if (!(entry.getKey() instanceof String key) || key.isBlank()
+                    || !(entry.getValue() instanceof String expected) || expected.isBlank()) {
+                throw new IllegalStateException("Invalid collaborative puzzle part configuration");
+            }
+            parts.put(key, expected);
+        }
+
+        return Map.copyOf(parts);
+    }
+
+    public String getCollaborativeClue() {
+        if (configuration == null) {
+            return null;
+        }
+        Object value = configuration.get("clue");
+        if (value instanceof String clue && !clue.isBlank()) {
+            return clue;
+        }
+        return null;
+    }
+
 
     public Long getSnapshotId() {
         if (configuration == null) {
