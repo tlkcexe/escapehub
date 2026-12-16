@@ -34,7 +34,7 @@
 | 2 | 2026-12-09 | M7 | ChatGPT | Αυτοματοποιημένοι έλεγχοι μεταβάσεων κατάστασης και αποτυχίας API (US-41) | Πρότεινε JUnit/Mockito tests για μη έγκυρο JSON, αποτυχίες Wikidata, snapshot fallback και διατήρηση κατάστασης | Αποδεκτό με έλεγχο και διόρθωση περιττού import | 5 νέα επιτυχημένα tests με Java 21, χωρίς πραγματικές κλήσεις σε εξωτερικά APIs. Εκκρεμεί έλεγχος CI. |
 | 3 | 2026-12-12 | Μ4 | ChatGPT | Υλοποίηση συσχέτισης Wikidata και Open Library (US-46, FR-08) | Πρότεινε `CrossSourceCorrelationService`, επαναχρησιμοποίηση των API clients και ελέγχους επικύρωσης μέσω snapshots με JUnit/Mockito | Αποδεκτό με διορθώσεις | 7 επιτυχημένα JUnit tests, Maven `clean verify`: BUILD SUCCESS. Η σύνδεση με την πραγματική ροή του γρίφου δεν έχει ακόμη επαληθευτεί. |
 | 3 | 2026-12-16 | M7 | ChatGPT | Ανάλυση PIT mutation testing και βελτίωση ελέγχων (US-51) | Πρότεινε νέα JUnit/Mockito tests για την εξουδετέρωση επιζώντων mutants σε γρίφους, κανόνες και εξωτερικά δεδομένα | Αποδεκτό με έλεγχο και διορθώσεις στη ρύθμιση του PIT για JUnit 5 | PIT: 100% Mutation Coverage (102/102), 94% Line Coverage. Το πλήρες τοπικό Maven verify εμποδίστηκε από μη διαθέσιμη PostgreSQL. Εκκρεμεί επιβεβαίωση μέσω CI. |
-
+| 3 | 2026-12-16 | M4 | ChatGPT | Έλεγχος σταθερότητας απαντήσεων (US-47, FR-09, SC-08) | Πρόταση JUnit/Mockito tests για σταθερή επικύρωση με pinned snapshot, αλλαγή εξωτερικής απόκρισης και έλεγχο sourceReference | Αποδεκτό με επαλήθευση | 4/4 επιτυχημένα tests και Maven clean verify: BUILD SUCCESS |
 
 ## Λανθασμένες / ελλιπείς / επικίνδυνες προτάσεις (υποχρεωτικό ανά sprint)
 
