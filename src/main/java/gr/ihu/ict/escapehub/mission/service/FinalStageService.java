@@ -13,9 +13,9 @@ import gr.ihu.ict.escapehub.mission.domain.FinalStageSubmission;
 import gr.ihu.ict.escapehub.mission.domain.MissionSession;
 import gr.ihu.ict.escapehub.mission.domain.Stage;
 import gr.ihu.ict.escapehub.mission.domain.StageProgress;
-import gr.ihu.ict.escapehub.mission.engine.StageState;
 import gr.ihu.ict.escapehub.mission.engine.FinalStageCombinerEngine;
 import gr.ihu.ict.escapehub.mission.engine.FinalStageRuleViolationException;
+import gr.ihu.ict.escapehub.mission.engine.StageState;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -68,7 +68,6 @@ public class FinalStageService {
 
         Set<Long> completedRouteIds = resolveCompletedRouteIds(session.getId(), finalStage.getMission().getId());
         List<String> missingPrerequisites = combinerEngine.findMissingRoutePrerequisites(rule, completedRouteIds);
-
         boolean unlocked = missingPrerequisites.isEmpty();
         boolean completed = submissionRepository.existsBySessionIdAndFinalStageIdAndCorrectTrue(
                 session.getId(), finalStage.getId());
@@ -104,7 +103,6 @@ public class FinalStageService {
             String username,
             List<Long> evidenceIds,
             String answer) {
-
         MissionSession session = loadSession(sessionId);
         Stage finalStage = loadFinalStage(finalStageId);
         FinalStageRule rule = loadActiveRule(finalStage.getId());
@@ -143,7 +141,6 @@ public class FinalStageService {
             Evidence ev = evidenceRepository.findById(evId)
                     .orElseThrow(() -> new FinalStageRuleViolationException(
                             "Δεν βρέθηκε εύρημα με ID: " + evId));
-
             if (ev.getStage() == null
                     || ev.getStage().getMission() == null
                     || !missionId.equals(ev.getStage().getMission().getId())) {
@@ -179,6 +176,20 @@ public class FinalStageService {
                     "Το τελικό στάδιο ολοκληρώθηκε ταυτόχρονα από άλλο μέλος της ομάδας.");
         }
 
+        if (isCorrect) {
+            StageProgress finalStageProgress = stageProgressRepository
+                    .findBySessionIdAndStageId(session.getId(), finalStage.getId())
+                    .orElseGet(() -> new StageProgress(session, finalStage));
+            if (finalStageProgress.getAccessState() == StageState.LOCKED) {
+                finalStageProgress.unlock();
+            }
+            finalStageProgress.complete();
+            stageProgressRepository.save(finalStageProgress);
+
+            session.complete();
+            sessionRepository.save(session);
+        }
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("sessionId", session.getId());
         result.put("finalStageId", finalStage.getId());
@@ -211,17 +222,14 @@ public class FinalStageService {
         for (Map.Entry<Long, List<Stage>> entry : stagesByRouteId.entrySet()) {
             Long routeId = entry.getKey();
             List<Stage> routeStages = entry.getValue();
-
             boolean allStagesCompleted = !routeStages.isEmpty() && routeStages.stream().allMatch(st -> {
                 Optional<StageProgress> prog = stageProgressRepository.findBySessionIdAndStageId(sessionId, st.getId());
                 return prog.isPresent() && prog.get().getAccessState() == StageState.COMPLETED;
             });
-
             if (allStagesCompleted) {
                 completedRoutes.add(routeId);
             }
         }
-
         return completedRoutes;
     }
 
