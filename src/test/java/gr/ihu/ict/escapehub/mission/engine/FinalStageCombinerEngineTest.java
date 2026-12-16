@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import gr.ihu.ict.escapehub.mission.domain.Evidence;
 import gr.ihu.ict.escapehub.mission.domain.FinalStageCombinationMode;
@@ -107,5 +108,150 @@ class FinalStageCombinerEngineTest {
         tokenRule.addRequiredRoute(new FinalStageRuleRoute(routeBook, null, 3));
 
         assertTrue(engine.evaluateCombinedAnswer(tokenRule, List.of(e3, e1, e2), "1816-shelley-1818"));
+        assertFalse(engine.evaluateCombinedAnswer(
+                tokenRule, List.of(e3, e1, e2), "1818-shelley-1816"));
     }
+
+    @Test
+    void rejectsNullAndEmptyEvidenceSelection() {
+        FinalStageRule rule = createVillaDiodatiRule();
+        Set<Long> completedRoutes = Set.of(10L, 20L, 30L);
+
+        String expectedMessage =
+                "Πρέπει να επιλέξετε ευρήματα από διαφορετικές διαδρομές για τον συνδυασμό.";
+
+        FinalStageRuleViolationException nullException = assertThrows(
+                FinalStageRuleViolationException.class,
+                () -> engine.validateEvidenceSelection(
+                        rule, null, completedRoutes)
+        );
+
+        FinalStageRuleViolationException emptyException = assertThrows(
+                FinalStageRuleViolationException.class,
+                () -> engine.validateEvidenceSelection(
+                        rule, List.of(), completedRoutes)
+        );
+
+        assertEquals(expectedMessage, nullException.getMessage());
+        assertEquals(expectedMessage, emptyException.getMessage());
+    }
+
+    @Test
+    void rejectsEvidenceFromIncompleteRoute() {
+        FinalStageRule rule = createVillaDiodatiRule();
+
+        Evidence evidence = createEvidence(
+                1L, routeBook, "Εύρημα βιβλίου");
+
+        FinalStageRuleViolationException exception = assertThrows(
+                FinalStageRuleViolationException.class,
+                () -> engine.validateEvidenceSelection(
+                        rule,
+                        List.of(evidence),
+                        Set.of(10L, 20L))
+        );
+
+        assertTrue(exception.getMessage()
+                .contains("μη ολοκληρωμένη διαδρομή"));
+    }
+
+    @Test
+    void acceptsEvidenceFromAllRequiredRoutes() {
+        FinalStageRule rule = createVillaDiodatiRule();
+
+        Evidence e1 = createEvidence(1L, routeLetter, "Εύρημα Α");
+        Evidence e2 = createEvidence(2L, routePortrait, "Εύρημα Β");
+        Evidence e3 = createEvidence(3L, routeBook, "Εύρημα Γ");
+
+        assertDoesNotThrow(() -> engine.validateEvidenceSelection(
+                rule,
+                List.of(e1, e2, e3),
+                Set.of(10L, 20L, 30L)
+        ));
+    }
+
+    @Test
+    void rejectsNullAndBlankCombinedAnswer() {
+        FinalStageRule rule = createVillaDiodatiRule();
+
+        assertFalse(engine.evaluateCombinedAnswer(
+                rule, List.of(), null));
+
+        assertFalse(engine.evaluateCombinedAnswer(
+                rule, List.of(), "   "));
+    }
+
+    @Test
+    void rejectsSelectionWhenRequiredEvidenceIsMissing() {
+        Evidence required = createEvidence(
+                3L, routeBook, "Απαραίτητο εύρημα");
+
+        Evidence alternative = createEvidence(
+                4L, routeBook, "Άλλο εύρημα");
+
+        FinalStageRule rule = new FinalStageRule(
+                finalStage, 3,
+                FinalStageCombinationMode.EXACT_ANSWER,
+                "Mary Shelley", "-", false, true);
+
+        rule.addRequiredRoute(
+                new FinalStageRuleRoute(routeLetter, null, 1));
+        rule.addRequiredRoute(
+                new FinalStageRuleRoute(routePortrait, null, 2));
+        rule.addRequiredRoute(
+                new FinalStageRuleRoute(routeBook, required, 3));
+
+        assertThrows(
+                FinalStageRuleViolationException.class,
+                () -> engine.validateEvidenceSelection(
+                        rule,
+                        List.of(
+                                createEvidence(1L, routeLetter, "Εύρημα Α"),
+                                createEvidence(2L, routePortrait, "Εύρημα Β"),
+                                alternative
+                        ),
+                        Set.of(10L, 20L, 30L)
+                )
+        );
+    }
+
+    @Test
+    void missingEvidenceDoesNotMatchCompleteOrderedAnswer() {
+        FinalStageRule rule = new FinalStageRule(
+                finalStage, 3,
+                FinalStageCombinationMode.ORDERED_TOKENS,
+                "IGNORED", "-", false, true);
+
+        rule.addRequiredRoute(
+                new FinalStageRuleRoute(routeLetter, null, 1));
+        rule.addRequiredRoute(
+                new FinalStageRuleRoute(routePortrait, null, 2));
+        rule.addRequiredRoute(
+                new FinalStageRuleRoute(routeBook, null, 3));
+
+        Evidence e1 = createEvidence(1L, routeLetter, "1816");
+        Evidence e2 = createEvidence(2L, routePortrait, "Shelley");
+
+        assertFalse(engine.evaluateCombinedAnswer(
+                rule,
+                List.of(e1, e2),
+                "1816-shelley-1818"
+        ));
+    }
+
+    @Test
+    void ruleViolationExceptionPreservesMissingPrerequisites() {
+        List<String> missing = List.of(
+                "Λείπει η διαδρομή Α",
+                "Λείπει η διαδρομή Β"
+        );
+
+        FinalStageRuleViolationException exception =
+                new FinalStageRuleViolationException(
+                        "Missing prerequisites", missing);
+
+        assertEquals("Missing prerequisites", exception.getMessage());
+        assertEquals(missing, exception.getMissingPrerequisites());
+    }
+
 }

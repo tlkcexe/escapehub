@@ -103,4 +103,27 @@ class CollaborativePuzzleEngineTest {
                 () -> engine.evaluateContribution(parts, Map.of(), null, "PART_A", "1816")
         );
     }
+
+    @Test
+    void invalidConfigurationDoesNotCompletePuzzle() {
+        assertFalse(engine.isCompleted(null, Map.of()));
+        assertFalse(engine.isCompleted(
+                Map.of("PART_A", "1816"), Map.of()));
+        assertFalse(engine.isCompleted(parts, null));
+    }
+
+    @Test
+    void getPendingPartsRejectsInvalidConfiguration() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.getPendingParts(
+                        Map.of("ONLY_ONE", "a"), Map.of())
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.getPendingParts(null, Map.of())
+        );
+    }
+
 }
