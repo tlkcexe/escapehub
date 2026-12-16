@@ -191,6 +191,9 @@ class FinalStageServiceTest {
         assertTrue((Boolean) result.get("solved"));
         assertEquals(2, result.get("distinctRoutesCombined"));
         verify(submissionRepository, times(1)).saveAndFlush(any());
+        verify(stageProgressRepository, times(1)).save(any(StageProgress.class));
+        verify(session, times(1)).complete();
+        verify(sessionRepository, times(1)).save(session);
     }
 
     @Test
