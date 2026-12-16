@@ -52,4 +52,16 @@ class SequentialPuzzleEngineTest {
         assertThrows(IllegalArgumentException.class,
                 () -> engine.applyAction(List.of(), 0, "key"));
     }
+
+    @Test
+    void actionAfterCompletionKeepsPuzzleCompleted() {
+        int completedStep = correctOrder.size();
+
+        int result = engine.applyAction(
+                correctOrder, completedStep, "key");
+
+        assertEquals(completedStep, result);
+        assertTrue(engine.isCompleted(correctOrder, result));
+    }
+
 }
