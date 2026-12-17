@@ -16,18 +16,27 @@ import gr.ihu.ict.escapehub.user.User;
 import gr.ihu.ict.escapehub.user.UserRepository;
 
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -66,11 +75,15 @@ class SharedJournalIntegrationTest {
     @Autowired
     private EvidenceRepository evidenceRepository;
 
+    @Autowired
+    private CollectedEvidenceRepository collectedEvidenceRepository;
+
     private User firstMember;
     private User secondMember;
     private User outsider;
     private MissionSession missionSession;
     private Evidence evidence;
+    private Evidence secondEvidence;
     private Evidence otherMissionEvidence;
 
     @BeforeEach
@@ -126,6 +139,11 @@ class SharedJournalIntegrationTest {
                         "Historical Letter", "Important clue")
         );
 
+        secondEvidence = evidenceRepository.saveAndFlush(
+                new Evidence(stage, null,
+                        "Historical Photograph", "Another important clue")
+        );
+
         Mission otherMission = missionRepository.saveAndFlush(
                 new Mission("Other Mission", "Different mission")
         );
@@ -168,6 +186,70 @@ class SharedJournalIntegrationTest {
         return """
                 {"evidenceId": %d}
                 """.formatted(evidenceId);
+    }
+
+    private int[] performConcurrentAdds(
+            Long firstEvidenceId,
+            Long secondEvidenceId
+    ) throws Exception {
+        MockHttpSession firstSession = login(firstMember);
+        MockHttpSession secondSession = login(secondMember);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+
+        try {
+            Future<Integer> firstResult = executor.submit(
+                    () -> performAddRequest(
+                            firstSession, firstEvidenceId, ready, start
+                    )
+            );
+            Future<Integer> secondResult = executor.submit(
+                    () -> performAddRequest(
+                            secondSession, secondEvidenceId, ready, start
+                    )
+            );
+
+            assertTrue(
+                    ready.await(10, TimeUnit.SECONDS),
+                    "Both requests should be ready before they are released."
+            );
+            start.countDown();
+
+            return new int[] {
+                    firstResult.get(30, TimeUnit.SECONDS),
+                    secondResult.get(30, TimeUnit.SECONDS)
+            };
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    private int performAddRequest(
+            MockHttpSession session,
+            Long evidenceId,
+            CountDownLatch ready,
+            CountDownLatch start
+    ) throws Exception {
+        ready.countDown();
+
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException(
+                    "Timed out waiting for the concurrent request start."
+            );
+        }
+
+        return mockMvc.perform(
+                        post(journalUrl())
+                                .session(session)
+                                .contentType("application/json")
+                                .content(evidenceBody(evidenceId))
+                )
+                .andReturn()
+                .getResponse()
+                .getStatus();
     }
 
     @Test
@@ -270,5 +352,48 @@ class SharedJournalIntegrationTest {
                                 .content(evidenceBody(otherMissionEvidence.getId()))
                 )
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentRequestsAddDifferentEvidenceWithoutLosingUpdates()
+            throws Exception {
+        int[] responseStatuses = performConcurrentAdds(
+                evidence.getId(),
+                secondEvidence.getId()
+        );
+
+        assertEquals(HttpStatus.CREATED.value(), responseStatuses[0]);
+        assertEquals(HttpStatus.CREATED.value(), responseStatuses[1]);
+        assertEquals(
+                2,
+                collectedEvidenceRepository.findBySessionId(
+                        missionSession.getId()
+                ).size()
+        );
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentRequestsForSameEvidenceCreateOnlyOneEntry()
+            throws Exception {
+        int[] responseStatuses = performConcurrentAdds(
+                evidence.getId(),
+                evidence.getId()
+        );
+
+        assertTrue(
+                (responseStatuses[0] == HttpStatus.CREATED.value()
+                        && responseStatuses[1] == HttpStatus.CONFLICT.value())
+                        || (responseStatuses[1] == HttpStatus.CREATED.value()
+                        && responseStatuses[0] == HttpStatus.CONFLICT.value()),
+                "Exactly one request should succeed and the other should conflict."
+        );
+        assertEquals(
+                1,
+                collectedEvidenceRepository.findBySessionId(
+                        missionSession.getId()
+                ).size()
+        );
     }
 }
