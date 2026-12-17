@@ -81,10 +81,17 @@ public class SharedJournalService {
         return session;
     }
 
-
     @Transactional
     public JournalEntryResponse addEvidence(Long sessionId, Long evidenceId) {
-        MissionSession session = getAuthorizedSession(sessionId);
+        getAuthorizedSession(sessionId);
+
+        // Lock the session row until this transaction completes. This makes
+        // the duplicate check and insert serial for a shared journal.
+        MissionSession session = sessionRepository.findByIdForUpdate(sessionId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Η συνεδρία δεν βρέθηκε."
+                ));
 
         Evidence evidence = evidenceRepository.findById(evidenceId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -121,7 +128,6 @@ public class SharedJournalService {
                 collectedEvidenceRepository.saveAndFlush(collectedEvidence)
         );
     }
-
 
     @Transactional(readOnly = true)
     public List<JournalEntryResponse> getCollectedEvidence(Long sessionId) {
