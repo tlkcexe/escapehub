@@ -36,6 +36,7 @@
 | 3 | 2026-12-16 | M7 | ChatGPT | Ανάλυση PIT mutation testing και βελτίωση ελέγχων (US-51) | Πρότεινε νέα JUnit/Mockito tests για την εξουδετέρωση επιζώντων mutants σε γρίφους, κανόνες και εξωτερικά δεδομένα | Αποδεκτό με έλεγχο και διορθώσεις στη ρύθμιση του PIT για JUnit 5 | PIT: 100% Mutation Coverage (102/102), 94% Line Coverage. Το πλήρες τοπικό Maven verify εμποδίστηκε από μη διαθέσιμη PostgreSQL. Εκκρεμεί επιβεβαίωση μέσω CI. |
 | 3 | 2026-12-17 | M7 | ChatGPT | Δημιουργία end-to-end integration test (US-52) | Πρότεινε σενάριο MockMvc για εγγραφή χρήστη, δημιουργία ομάδας, έναρξη αποστολής, επίλυση γρίφου και ολοκλήρωση διαδρομής | Αποδεκτό με έλεγχο | Maven test-compile: BUILD SUCCESS. Εκκρεμεί εκτέλεση του test μέσω GitHub CI με PostgreSQL. |
 
+| 3 | 2026-12-16 | M4 | ChatGPT | Έλεγχος σταθερότητας απαντήσεων (US-47, FR-09, SC-08) | Πρόταση JUnit/Mockito tests για σταθερή επικύρωση με pinned snapshot, αλλαγή εξωτερικής απόκρισης και έλεγχο sourceReference | Αποδεκτό με επαλήθευση | 4/4 επιτυχημένα tests και Maven clean verify: BUILD SUCCESS |
 
 ## Λανθασμένες / ελλιπείς / επικίνδυνες προτάσεις (υποχρεωτικό ανά sprint)
 

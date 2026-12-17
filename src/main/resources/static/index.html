@@ -208,6 +208,48 @@
 
         <div id="exploration-journal"></div>
 
+        <!-- US-50: Κοινό ημερολόγιο -->
+
+        <button id="refresh-journal" type="button">
+            Ανανέωση ημερολογίου
+        </button>
+
+        <!-- US-50: Συνεργατικός γρίφος -->
+
+        <div id="collaborative-puzzle-section" hidden>
+
+            <h3>Συνεργατικός γρίφος</h3>
+
+            <div id="collaborative-puzzle-status"></div>
+
+            <div id="collaborative-puzzle-pending"></div>
+
+            <form id="collaborative-puzzle-form">
+
+                <select id="collaborative-part" required>
+                </select>
+
+                <input id="collaborative-answer"
+                       type="text"
+                       placeholder="Η απάντησή σου"
+                       required>
+
+                <button type="submit">
+                    Υποβολή απάντησης
+                </button>
+
+            </form>
+
+            <button id="refresh-collaborative-puzzle"
+                    type="button">
+                Ανανέωση κατάστασης
+            </button>
+
+            <p id="collaborative-puzzle-message"
+               role="status"></p>
+
+        </div>
+
         <p id="exploration-message" role="status"></p>
 
     </section>

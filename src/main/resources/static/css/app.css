@@ -189,3 +189,56 @@ button:hover:not(:disabled) {
     margin-top: 16px;
     font-weight: bold;
 }
+/* US-50: Collaborative Puzzle UI */
+
+#collaborative-puzzle-section {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #64748b;
+    border-radius: 12px;
+}
+
+#collaborative-puzzle-section h3 {
+    margin-bottom: 15px;
+}
+
+#collaborative-puzzle-status {
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+#collaborative-puzzle-pending {
+    padding: 12px;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+#collaborative-puzzle-form:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#collaborative-puzzle-form input,
+#collaborative-puzzle-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+#refresh-journal,
+#refresh-collaborative-puzzle {
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+#collaborative-puzzle-message {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+#collaborative-puzzle-section[hidden] {
+    display: none;
+}

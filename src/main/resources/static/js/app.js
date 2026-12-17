@@ -586,6 +586,24 @@ async function openExplorationStage(stageId) {
         const stage = await apiRequest(
             `/api/v1/sessions/${explorationSessionId}/stages/${stageId}`
         );
+        // US-50: Εμφάνιση συνεργατικού γρίφου
+
+        const collaborativePuzzles = stage.collaborativePuzzles || [];
+
+        if (collaborativePuzzles.length > 0) {
+
+            await loadCollaborativePuzzle(
+                collaborativePuzzles[0].id
+            );
+
+        } else {
+
+            collaborativePuzzleId = null;
+
+            document.getElementById(
+                "collaborative-puzzle-section"
+            ).hidden = true;
+        }
 
         let details = document.getElementById(
             "exploration-stage-details"
@@ -862,3 +880,137 @@ async function saveExplorationFinding(item) {
         }
     }
 }
+// US-50: Ανανέωση κοινού ημερολογίου
+
+document.getElementById("refresh-journal")
+    .addEventListener("click", async () => {
+
+        if (!explorationSessionId) {
+            document.getElementById(
+                "exploration-journal"
+            ).textContent =
+                "Ξεκίνησε πρώτα την εξερεύνηση.";
+            return;
+        }
+
+        await loadExplorationJournal();
+    });
+// US-50: Συνεργατικός γρίφος
+
+let collaborativePuzzleId = null;
+
+async function loadCollaborativePuzzle(puzzleId) {
+
+    collaborativePuzzleId = puzzleId;
+
+    const section = document.getElementById(
+        "collaborative-puzzle-section"
+    );
+
+    const message = document.getElementById(
+        "collaborative-puzzle-message"
+    );
+
+    section.hidden = false;
+
+    try {
+        const data = await apiRequest(
+            `/api/v1/sessions/${explorationSessionId}/puzzles/${puzzleId}/contributions`
+        );
+
+        renderCollaborativePuzzle(data);
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+function renderCollaborativePuzzle(data) {
+
+    document.getElementById(
+        "collaborative-puzzle-status"
+    ).textContent = data.solved
+        ? "Ο γρίφος ολοκληρώθηκε!"
+        : "Ο γρίφος βρίσκεται σε εξέλιξη.";
+
+    document.getElementById(
+        "collaborative-puzzle-pending"
+    ).textContent =
+        "Εκκρεμούν: " +
+        (data.pendingParts.join(", ") || "Κανένα μέρος");
+
+    const select = document.getElementById(
+        "collaborative-part"
+    );
+
+    select.replaceChildren();
+
+    data.pendingParts.forEach(part => {
+
+        const option = document.createElement("option");
+
+        option.value = part;
+        option.textContent = part;
+
+        select.appendChild(option);
+    });
+
+    document.getElementById(
+        "collaborative-puzzle-form"
+    ).hidden = data.solved;
+
+    document.getElementById(
+        "collaborative-puzzle-message"
+    ).textContent = data.clue
+        ? data.message + " Στοιχείο: " + data.clue
+        : data.message;
+}
+// US-50: Υποβολή απάντησης
+
+document.getElementById("collaborative-puzzle-form")
+    .addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        if (!explorationSessionId || !collaborativePuzzleId) {
+            return;
+        }
+
+        const message = document.getElementById(
+            "collaborative-puzzle-message"
+        );
+
+        try {
+            const data = await apiRequest(
+                `/api/v1/sessions/${explorationSessionId}/puzzles/${collaborativePuzzleId}/contributions`,
+                "POST",
+                {
+                    partKey: document.getElementById(
+                        "collaborative-part"
+                    ).value,
+
+                    answer: document.getElementById(
+                        "collaborative-answer"
+                    ).value.trim()
+                }
+            );
+
+            renderCollaborativePuzzle(data);
+
+            document.getElementById(
+                "collaborative-answer"
+            ).value = "";
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    })
+// US-50: Ανανέωση συνεργατικού γρίφου
+
+document.getElementById("refresh-collaborative-puzzle")
+    .addEventListener("click", async () => {
+
+        if (explorationSessionId && collaborativePuzzleId) {
+            await loadCollaborativePuzzle(collaborativePuzzleId);
+        }
+    });
