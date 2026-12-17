@@ -22,17 +22,20 @@ public class StageController {
     private final StageRepository stageRepository;
     private final StageAccessService stageAccessService;
     private final TeamAccessService teamAccessService;
+    private final PuzzleRepository puzzleRepository;
 
     public StageController(
             MissionSessionRepository missionSessionRepository,
             StageRepository stageRepository,
             StageAccessService stageAccessService,
-            TeamAccessService teamAccessService
+            TeamAccessService teamAccessService,
+            PuzzleRepository puzzleRepository
     ) {
         this.missionSessionRepository = missionSessionRepository;
         this.stageRepository = stageRepository;
         this.stageAccessService = stageAccessService;
         this.teamAccessService = teamAccessService;
+        this.puzzleRepository = puzzleRepository;
     }
 
     @Transactional(readOnly = true)
@@ -62,7 +65,18 @@ public class StageController {
                 "id", stage.getId(),
                 "title", stage.getTitle(),
                 "description", stage.getDescription(),
-                "isFinal", stage.isFinal()
+                "isFinal", stage.isFinal(),
+                "collaborativePuzzles",
+                puzzleRepository.findByStageId(stageId)
+                        .stream()
+                        .filter(puzzle ->
+                                "COLLABORATIVE".equals(puzzle.getType()))
+                        .map(puzzle -> Map.<String, Object>of(
+                                "id", puzzle.getId(),
+                                "title", puzzle.getTitle(),
+                                "question", puzzle.getQuestion()
+                        ))
+                        .toList()
         );
     }
 
